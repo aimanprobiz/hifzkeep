@@ -396,6 +396,7 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
                           isConcealed ? "is-concealed" : ""
                         }`}
                         data-verse-key={word.verseKey}
+                        data-word-index={wordIndexes.get(word.id)}
                         data-mastery-status={status}
                         style={showsPrint ? { fontFamily: word.glyph?.font } : undefined}
                         onClick={() => handleTokenTap(word.verseKey)}

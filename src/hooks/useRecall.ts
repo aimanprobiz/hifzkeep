@@ -39,11 +39,18 @@ export function useRecall(isOn: boolean, pageNumber: number, verseKeys: string[]
         shown: progress.shown.filter((key) => key !== verseKey),
         hint: null,
       }),
-    giveHint: () => {
+    /** Shows one more word of the next verse. Its last word completes it. */
+    giveHint: (wordCount: number) => {
       if (!nextKey) return;
-      const words = progress.hint?.verseKey === nextKey ? progress.hint.words : 0;
-      setSaved({ ...progress, hint: { verseKey: nextKey, words: words + 1 } });
+      const words = (progress.hint?.verseKey === nextKey ? progress.hint.words : 0) + 1;
+      setSaved(
+        words < wordCount
+          ? { ...progress, hint: { verseKey: nextKey, words } }
+          : { ...progress, shown: [...progress.shown, nextKey], hint: null }
+      );
     },
+    /** How many opening words of the next verse are showing. */
+    hintedWords: progress.hint?.verseKey === nextKey ? progress.hint.words : 0,
     hideAll,
   };
 }

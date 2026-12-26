@@ -185,12 +185,10 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
     toggleMode("recall", isRecalling);
   };
 
-  const showVerse = (verseKey: string) => {
-    recall.show(verseKey);
-    // Sideways, the verse can be further down than the screen shows
+  /** Sideways, what was just shown can be further down than the screen reaches. */
+  const scrollToParts = (parts: Element[]) => {
     const reader = readerRef.current;
-    const parts = reader?.querySelectorAll(`[data-verse-key="${verseKey}"]`);
-    if (!reader || !parts?.length || reader.scrollHeight <= reader.clientHeight) return;
+    if (!reader || parts.length === 0 || reader.scrollHeight <= reader.clientHeight) return;
     const top = parts[0].getBoundingClientRect().top;
     const bottom = parts[parts.length - 1].getBoundingClientRect().bottom;
     const roomTop = reader.getBoundingClientRect().top + reader.clientHeight * 0.15;
@@ -198,6 +196,26 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
     if (top >= roomTop && bottom <= roomBottom) return;
     const isCalm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     reader.scrollBy({ top: top - roomTop, behavior: isCalm ? "auto" : "smooth" });
+  };
+
+  const showVerse = (verseKey: string) => {
+    recall.show(verseKey);
+    scrollToParts([
+      ...(readerRef.current?.querySelectorAll(`[data-verse-key="${verseKey}"]`) ?? []),
+    ]);
+  };
+
+  const showHint = () => {
+    const words = [
+      ...(readerRef.current?.querySelectorAll<HTMLElement>(
+        `[data-verse-key="${recall.nextKey}"][data-word-index]`
+      ) ?? []),
+    ];
+    if (words.length === 0) return;
+    recall.giveHint(Number(words[words.length - 1].dataset.wordIndex) + 1);
+    scrollToParts(
+      words.filter((word) => Number(word.dataset.wordIndex) === recall.hintedWords)
+    );
   };
 
   const handleTapVerse = (verseKey: string) => {
@@ -298,7 +316,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
           isLastPage={pageData.pageNumber >= 604}
           onHint={() => {
             setTapped(null);
-            recall.giveHint();
+            showHint();
           }}
           onShowNext={() => {
             setTapped(null);
