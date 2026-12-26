@@ -3,6 +3,27 @@ import { RefreshCw } from "lucide-react";
 import { getWordText } from "../domain/mushafLineLayout";
 import { useMushafPage } from "../hooks/useMushafPage";
 import { useMushafScript } from "../hooks/useMushafScript";
+import type { MushafWordToken } from "../types/mushafLayout";
+
+/**
+ * In the print, the end of "Ar-Rahman" can run far under the "Ar-Raheem" after it. They
+ * stay on one line, or that end would run off the side.
+ */
+function groupPrintWords(words: MushafWordToken[]): MushafWordToken[][] {
+  const groups: MushafWordToken[][] = [];
+  for (const word of words) {
+    const previous = groups.at(-1)?.at(-1);
+    if (previous && isWord(previous, "الرحمن") && isWord(word, "الرحيم")) {
+      groups.at(-1)?.push(word);
+    } else {
+      groups.push([word]);
+    }
+  }
+  return groups;
+}
+
+const isWord = ({ textImlaei }: MushafWordToken, letters: string) =>
+  textImlaei.replace(/[^\u0621-\u064A]/g, "") === letters;
 
 interface VerseTextProps {
   verseKey: string;
@@ -77,9 +98,13 @@ export const VerseText: React.FC<VerseTextProps> = ({
       {showsPrint ? (
         // Each word needs its own element: see PRINT_BISMILLAH
         <>
-          {shown.map((word) => (
-            <span key={word.id} style={{ fontFamily: word.glyph?.font }}>
-              {word.glyph?.char}
+          {groupPrintWords(shown).map((group) => (
+            <span key={group[0].id} className="verse-text-group">
+              {group.map((word) => (
+                <span key={word.id} style={{ fontFamily: word.glyph?.font }}>
+                  {word.glyph?.char}
+                </span>
+              ))}
             </span>
           ))}
           {ending}

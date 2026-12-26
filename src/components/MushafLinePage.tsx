@@ -32,6 +32,9 @@ const MIN_WORD_GAP = 0.12;
 const MAX_FONT_PX = 40;
 const MAX_DECORATED_FONT_PX = 30;
 // A phone held sideways: the page fills the width and scrolls. Matches readerAmbientControls.css
+/** How far a letter can reach past the end of its line before the screen's edge cuts it, in ems. */
+const LINE_END_ROOM = 0.2;
+const MAX_LINE_END_PADDING = 0.5;
 const SCROLLING_PAGE_QUERY = "(orientation: landscape) and (max-height: 500px)";
 const MAX_SCROLLING_FONT_PX = 64;
 // Size every page aims for, as a share of the line width (about 24px on a phone)
@@ -89,9 +92,37 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
       // once at a known size gives the exact size at which each line fits.
       container.style.setProperty("--mushaf-font-size", `${PROBE_FONT_PX}px`);
 
+      // Some letters reach outside their own space. At the end of a line that could take
+      // them off the screen, so those lines start or stop a little further in.
+      const pen = document.createElement("canvas").getContext("2d");
+      const linePaddings = lines.map((line) => {
+        const getPadding = (el: Element | null, side: "left" | "right") => {
+          if (!pen || !el?.classList.contains("mushaf-word-btn")) return 0;
+          const style = getComputedStyle(el);
+          pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          pen.direction = "rtl";
+          pen.textAlign = side;
+          const ink = pen.measureText(el.textContent?.trim() ?? "");
+          const reach =
+            side === "right" ? ink.actualBoundingBoxRight : ink.actualBoundingBoxLeft;
+          const extra = reach / parseFloat(style.fontSize) - LINE_END_ROOM;
+          return Math.min(MAX_LINE_END_PADDING, Math.max(0, extra));
+        };
+        return {
+          start: getPadding(line.firstElementChild, "right"),
+          end: getPadding(line.lastElementChild, "left"),
+        };
+      });
+      const toCss = (ems: number) =>
+        ems ? `calc(var(--mushaf-font-size) * ${ems.toFixed(3)})` : "";
+      lines.forEach((line, i) => {
+        line.style.paddingInlineStart = toCss(linePaddings[i].start);
+        line.style.paddingInlineEnd = toCss(linePaddings[i].end);
+      });
+
       const minWordGap = showsPrint ? MIN_PRINT_WORD_GAP : MIN_WORD_GAP;
-      const fittingSizes = lines.map((line) => {
-        let naturalWidth = 0;
+      const fittingSizes = lines.map((line, i) => {
+        let naturalWidth = PROBE_FONT_PX * (linePaddings[i].start + linePaddings[i].end);
         for (const child of Array.from(line.children)) {
           // Gaps stretch to fill the line, so count them at their smallest
           naturalWidth += child.classList.contains("mushaf-gap")

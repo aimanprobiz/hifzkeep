@@ -6,7 +6,11 @@
   QuranApiPageVerseRaw,
   QuranApiWordRaw,
 } from "../types/mushafLayout";
-import { BROKEN_SAJDAH_WORD, buildMushafPageRows } from "../domain/mushafLineLayout";
+import {
+  BROKEN_SAJDAH_WORD,
+  buildMushafPageRows,
+  splitJoinedWords,
+} from "../domain/mushafLineLayout";
 import { listPrintFonts, PRINT_SOURCE } from "./printFonts";
 import {
   readCachedMushafPage,
@@ -264,7 +268,7 @@ function build1441Rows(
 
   return {
     lineCount: rows.length > 0 ? Math.max(...rows.map((r) => r.lineNumber)) : 15,
-    rows,
+    rows: splitJoinedWords(rows),
   };
 }
 

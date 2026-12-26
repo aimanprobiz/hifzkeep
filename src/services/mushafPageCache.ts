@@ -1,6 +1,6 @@
 ﻿import { openDB, type DBSchema } from "idb";
 import type { MushafPageLayoutPayload } from "../types/mushafLayout";
-import { removeBrokenSajdahWords } from "../domain/mushafLineLayout";
+import { removeBrokenSajdahWords, splitJoinedWords } from "../domain/mushafLineLayout";
 
 const CACHE_DB_NAME = "madani-hifz-mushaf-cache-v1";
 const CACHE_DB_VERSION = 1;
@@ -55,8 +55,8 @@ export async function readCachedMushafPage(
   try {
     const saved = await db.get(STORE_NAME, key);
     if (saved) {
-      // Pages saved by older versions can still hold the broken sign
-      const cleaned = { ...saved, rows: removeBrokenSajdahWords(saved.rows) };
+      // Pages saved by older versions can still hold these mistakes
+      const cleaned = { ...saved, rows: splitJoinedWords(removeBrokenSajdahWords(saved.rows)) };
       memoryCache.set(key, cleaned);
       return cleaned;
     }

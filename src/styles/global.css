@@ -342,6 +342,11 @@ select,
   font-family: "Noto Naskh Arabic", "Geeza Pro", "Tahoma", sans-serif;
 }
 
+.verse-text-group {
+  display: flex;
+  column-gap: 0.06em;
+}
+
 .verse-text.is-print {
   display: flex;
   flex-wrap: wrap;
@@ -408,7 +413,9 @@ select,
   font-size: 12px;
 }
 
-/* Revision queue */
+/* Letters and marks can reach well outside their own space, and a scrolling box cuts off
+ * whatever leaves it. Losing one dot changes the letter, so the box has room to spare on
+ * every side, without moving the text. */
 .arabic-verse-box .verse-text {
   max-height: 36dvh;
   margin-bottom: 8px;
@@ -416,10 +423,16 @@ select,
   overscroll-behavior: contain;
 }
 
+.arabic-verse-box .verse-text:not(.is-loading, .is-unavailable) {
+  margin: -12px -30px -6px;
+  padding: 12px 30px 14px;
+}
+
 .arabic-verse-box .verse-text:not(.is-unavailable) {
   font-size: 28px;
 }
 
+/* Revision queue */
 .review-start-btn {
   width: 100%;
   min-height: 52px;

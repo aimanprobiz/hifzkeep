@@ -27,6 +27,46 @@ export function removeBrokenSajdahWords(rows: MushafLineRow[]): MushafLineRow[] 
   );
 }
 
+/**
+ * Verses where the print has two words and the text source joins them as one, by the
+ * position of the joined word. Every later word in them would otherwise get the text of
+ * the word after it, and the last word would appear twice. All other verses match.
+ */
+const JOINED_WORDS: Record<string, number> = {
+  "2:181": 3,
+  "8:6": 4,
+  "13:37": 8,
+  "37:130": 3,
+};
+
+export function splitJoinedWords(rows: MushafLineRow[]): MushafLineRow[] {
+  const allWords = rows.flatMap((row) => (row.type === "words" ? row.words : []));
+  const repaired = new Map<MushafWordToken, MushafWordToken>();
+
+  for (const [verseKey, position] of Object.entries(JOINED_WORDS)) {
+    const words = allWords.filter((w) => w.verseKey === verseKey && w.charTypeName === "word");
+    const joined = words[position - 1];
+    // Already separate in pages saved after this repair
+    if (!joined || !/\s/.test(joined.textQpcHafs)) continue;
+
+    words.slice(position - 1).forEach((word, i) => {
+      const source = i < 2 ? joined : words[position - 2 + i];
+      const pick = (text: string) => (i < 2 ? (text.split(/\s+/)[i] ?? "") : text);
+      repaired.set(word, {
+        ...word,
+        textUthmani: pick(source.textUthmani),
+        textQpcHafs: pick(source.textQpcHafs),
+        textImlaei: pick(source.textImlaei),
+      });
+    });
+  }
+
+  if (repaired.size === 0) return rows;
+  return rows.map((row) =>
+    row.type === "words" ? { ...row, words: row.words.map((w) => repaired.get(w) ?? w) } : row
+  );
+}
+
 export function parseMushafScript(value: unknown): MushafScript {
   return value === "imlaei" || value === "print-1441" ? value : "uthmani";
 }
