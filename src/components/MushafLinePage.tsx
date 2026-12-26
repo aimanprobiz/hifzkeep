@@ -19,6 +19,9 @@ interface MushafLinePageProps {
   onSelectVerse: (verseKey: string) => void;
   onToggleQuickLog?: (verseKey: string) => void;
   onOpenOverview: () => void;
+  selectedVerseKey?: string | null;
+  /** While revising from memory: whether a word is blank. Without an index, asks about its signs. */
+  isWordHidden?: (verseKey: string, wordIndex: number | undefined) => boolean;
 }
 
 const BISMILLAH_TEXT = "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ";
@@ -54,6 +57,8 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
   onSelectVerse,
   onToggleQuickLog,
   onOpenOverview,
+  selectedVerseKey = null,
+  isWordHidden,
 }) => {
   const quickLogEnabled = Boolean(onToggleQuickLog);
   const linesContainerRef = useRef<HTMLDivElement | null>(null);
@@ -65,6 +70,24 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
 
   const script = useMushafScript();
   const { rows, showsPrint, printFailed, isLoading, retry } = useMushafPage(pageNumber);
+
+  /** Each word's place in its verse, for showing the first few. */
+  const wordIndexes = useMemo(() => {
+    const indexes = new Map<number, number>();
+    const counts = new Map<string, number>();
+    for (const row of rows ?? []) {
+      if (row.type !== "words") continue;
+      for (const { id, verseKey, charTypeName } of row.words) {
+        if (charTypeName !== "word") continue;
+        const index = counts.get(verseKey) ?? 0;
+        indexes.set(id, index);
+        counts.set(verseKey, index + 1);
+      }
+    }
+    return indexes;
+  }, [rows]);
+  const isHidden = (word: MushafWordToken | undefined) =>
+    Boolean(word && isWordHidden?.(word.verseKey, wordIndexes.get(word.id)));
 
   // Size the text to fill the page. Long lines are narrowed to fit, so that one
   // of them doesn't make the whole page small.
@@ -318,10 +341,14 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
                     other?.verseKey === word.verseKey && other.charTypeName !== "end";
                   const joinsPrevious = !isEnd && isSameVerseWord(tokens[index - 1]);
                   const joinsNext = !isEnd && isSameVerseWord(tokens[index + 1]);
+                  const isConcealed = !isEnd && isHidden(word);
+                  const selectedClass = word.verseKey === selectedVerseKey ? "is-selected" : "";
 
                   const gap = index > 0 && (
                     <span
-                      className={`mushaf-gap ${joinsPrevious ? `is-joined ${logClass}` : ""}`}
+                      className={`mushaf-gap ${
+                        joinsPrevious ? `is-joined ${logClass} ${selectedClass}` : ""
+                      } ${joinsPrevious && isConcealed ? "is-concealed" : ""}`}
                       data-mastery-status={joinsPrevious ? status : undefined}
                       aria-hidden="true"
                       onClick={
@@ -341,12 +368,12 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
                         {gap}
                         <button
                           type="button"
-                          className={`mushaf-ayah-end ${logClass}`}
+                          className={`mushaf-ayah-end ${logClass} ${selectedClass}`}
+                          data-verse-key={word.verseKey}
                           data-mastery-status={status}
                           style={showsPrint ? { fontFamily: word.glyph?.font } : undefined}
                           onClick={() => onSelectVerse(word.verseKey)}
-                          aria-label={`Grade verse ${word.verseKey}, status ${status}`}
-                          title={`Grade ${word.verseKey}`}
+                          aria-label={`Verse ${word.verseKey}, status ${status}`}
                         >
                           {showsPrint
                             ? word.glyph?.char
@@ -365,11 +392,14 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
                         type="button"
                         className={`mushaf-word-btn ${logClass} ${
                           joinsPrevious ? "" : "is-band-start"
-                        } ${joinsNext ? "" : "is-band-end"}`}
+                        } ${joinsNext ? "" : "is-band-end"} ${selectedClass} ${
+                          isConcealed ? "is-concealed" : ""
+                        }`}
+                        data-verse-key={word.verseKey}
                         data-mastery-status={status}
                         style={showsPrint ? { fontFamily: word.glyph?.font } : undefined}
                         onClick={() => handleTokenTap(word.verseKey)}
-                        aria-label={`Verse ${word.verseKey}${
+                        aria-label={`Verse ${word.verseKey}${isConcealed ? ", hidden" : ""}${
                           isLogged ? ", logged today" : quickLogEnabled ? ", not logged today" : ""
                         }, status ${status}`}
                       >

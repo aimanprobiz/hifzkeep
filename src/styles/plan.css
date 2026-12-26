@@ -437,3 +437,12 @@
   min-height: 46px;
   padding-inline: 6px;
 }
+
+.reader-plan-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.reader-plan-actions .btn {
+  flex: 1;
+}

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, EyeOff } from "lucide-react";
 import type { GradedMasteryLevel } from "../types/memorization";
 import type { PlanItem } from "../domain/dailyPlan";
 import { usePracticeLog } from "../hooks/usePracticeLog";
@@ -8,6 +8,8 @@ interface PlanDoneBarProps {
   /** The plan's parts on this page. */
   items: PlanItem[];
   onFinish: () => void;
+  /** Hides the page, to recite it from memory first. Left out once that's done. */
+  onRecall?: () => void;
 }
 
 const GRADES: { id: GradedMasteryLevel; label: string }[] = [
@@ -17,7 +19,7 @@ const GRADES: { id: GradedMasteryLevel; label: string }[] = [
 ];
 
 /** Finishes a planned part without leaving the Mushaf: log it, then grade it or skip. */
-export const PlanDoneBar: React.FC<PlanDoneBarProps> = ({ items, onFinish }) => {
+export const PlanDoneBar: React.FC<PlanDoneBarProps> = ({ items, onFinish, onRecall }) => {
   const { isLoggedToday, logVerses, gradeVerses } = usePracticeLog();
   const [currentId, setCurrentId] = useState<string | null>(null);
 
@@ -63,17 +65,25 @@ export const PlanDoneBar: React.FC<PlanDoneBarProps> = ({ items, onFinish }) => 
           <div className="reader-plan-title">
             {kindLabel}: {item.title}
           </div>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              setCurrentId(item.id);
-              logVerses(item.verseKeys, item.kind);
-            }}
-          >
-            <Check size={18} strokeWidth={2.6} aria-hidden="true" />
-            <span>Done</span>
-          </button>
+          <div className="reader-plan-actions">
+            {item.kind === "revision" && onRecall && (
+              <button type="button" className="btn" onClick={onRecall}>
+                <EyeOff size={17} aria-hidden="true" />
+                <span>From memory</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setCurrentId(item.id);
+                logVerses(item.verseKeys, item.kind);
+              }}
+            >
+              <Check size={18} strokeWidth={2.6} aria-hidden="true" />
+              <span>Done</span>
+            </button>
+          </div>
         </>
       )}
     </div>

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
-import { Bookmark, Check, ChevronDown, ChevronRight, Minus, MousePointerClick, Plus, X } from "lucide-react";
+import { Bookmark, Check, ChevronDown, ChevronRight, EyeOff, Minus, MousePointerClick, Plus, X } from "lucide-react";
 import type { MasteryAggregate, MasteryLevel } from "../types/memorization";
 import type { QuranSection } from "../domain/quranSection";
 import { BulkGradeButtons } from "./BulkGradeButtons";
@@ -19,6 +19,8 @@ interface ReaderMenuProps {
   onOpenOverview: () => void;
   onJumpPage: (targetPage: number) => void;
   onToggleQuickLog: () => void;
+  isRecalling: boolean;
+  onToggleRecall: () => void;
   /** What the last log was, such as "Reading". One tap logs the page as the same. */
   logKindLabel: string;
   isBookmarked: boolean;
@@ -41,6 +43,8 @@ export const ReaderMenu: React.FC<ReaderMenuProps> = ({
   onOpenOverview,
   onJumpPage,
   onToggleQuickLog,
+  isRecalling,
+  onToggleRecall,
   logKindLabel,
   isBookmarked,
   onToggleBookmark,
@@ -106,6 +110,18 @@ export const ReaderMenu: React.FC<ReaderMenuProps> = ({
           <span className="reader-menu-overview-more">
             See all verses <ChevronRight size={16} aria-hidden="true" />
           </span>
+        </button>
+
+        <button
+          type="button"
+          className={`btn ${isRecalling ? "is-on" : ""}`}
+          onClick={() => {
+            onToggleRecall();
+            onClose();
+          }}
+        >
+          <EyeOff size={18} aria-hidden="true" />
+          <span>{isRecalling ? "Stop revising from memory" : "Revise from memory"}</span>
         </button>
 
         <section>

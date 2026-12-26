@@ -139,7 +139,7 @@
 }
 
 /* Phone held sideways: the page fills the width with big text and scrolls.
- * Only the bar for picking verses always stays, to leave the most room for reading.
+ * Only the bars for picking and revealing verses always stay, to leave the most room for reading.
  * The query matches SCROLLING_PAGE_QUERY in MushafLinePage. */
 @media (orientation: landscape) and (max-height: 500px) {
   .is-immersive-reader.is-fullscreen-reader {
@@ -206,7 +206,7 @@
   }
 
   .is-fullscreen-reader .reader-plan-bar,
-  .is-fullscreen-reader .reader-log-bar:not(.is-picking) {
+  .is-fullscreen-reader .reader-log-bar:not(.is-picking, .is-recall) {
     position: static;
   }
 }

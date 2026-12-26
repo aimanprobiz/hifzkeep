@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Bookmark } from "lucide-react";
 import type { MadaniDataset } from "../types/quran";
@@ -28,6 +28,9 @@ import { ReaderBar } from "../components/ReaderBar";
 import { LogKindPicker } from "../components/LogKindPicker";
 import { ReaderMenu } from "../components/ReaderMenu";
 import { MushafLinePage } from "../components/MushafLinePage";
+import { RecallBar } from "../components/RecallBar";
+import { VerseBubble } from "../components/VerseBubble";
+import { useRecall } from "../hooks/useRecall";
 import { VerseStatusSheet } from "../components/VerseStatusSheet";
 import { VERSE_SHEET_STATE } from "../domain/verseNavigation";
 
@@ -55,10 +58,11 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   const navigate = useNavigate();
   const todayKey = useTodayKey();
 
-  const quickLogMode = searchParams.get("log") === "1";
+  const isRecalling = searchParams.get("recall") === "1";
+  const quickLogMode = searchParams.get("log") === "1" && !isRecalling;
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const { kind, kindLabel, loggedToday, newVerses, toggleVerse, logVerses, openLog, readingPage, setReadingPage } = usePracticeLog();
+  const { kind, kindLabel, loggedToday, isLoggedToday, newVerses, toggleVerse, logVerses, openLog, readingPage, setReadingPage } = usePracticeLog();
 
   const parsedPage = Math.min(604, Math.max(1, Number(pageNumber) || 1));
   const pageData = dataset.pages[parsedPage - 1] ?? dataset.pages[0];
@@ -71,6 +75,20 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   }, [pageData.pageNumber]);
 
   const pageVerseKeys = useMemo(() => pageData.verses.map((v) => v.verseKey), [pageData.verses]);
+
+  const recall = useRecall(isRecalling, pageData.pageNumber, pageVerseKeys);
+  const hideAllVerses = recall.hideAll;
+  const isAllShown = recall.nextKey === null;
+
+  // The tapped verse. Its page is kept too, so that turning the page lets go of it.
+  const [tapped, setTapped] = useState<{ pageNumber: number; verseKey: string } | null>(null);
+  const tappedKey = tapped?.pageNumber === pageData.pageNumber ? tapped.verseKey : null;
+  useEffect(() => {
+    if (!tappedKey) return;
+    const onKeyDown = (e: KeyboardEvent) => e.key === "Escape" && setTapped(null);
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [tappedKey]);
 
   const loggedOnPage = pageVerseKeys.filter((k) => loggedToday.has(k)).length;
 
@@ -130,12 +148,14 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
     (targetPage: number) => {
       const clamped = Math.min(604, Math.max(1, targetPage));
       if (clamped === pageData.pageNumber) return;
+      // So that a page is blank again when it's opened a second time
+      hideAllVerses();
       const next = new URLSearchParams(searchParams);
       next.delete("verse");
       const qs = next.toString();
       navigate(`/page/${clamped}${qs ? `?${qs}` : ""}`, { replace: true });
     },
-    [navigate, pageData.pageNumber, searchParams]
+    [hideAllVerses, navigate, pageData.pageNumber, searchParams]
   );
 
   const swipeBackHandlers = useSwipeBack(!activeVerseKey && !menuOpen, () => navigate(readReaderOrigin()));
@@ -145,19 +165,52 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
     onSwipeRight: () => goToPage(pageData.pageNumber + 1),
   });
 
-  const toggleQuickLogMode = () => {
+  /** Picking verses and revising from memory both change what a tap does, so only one can be on. */
+  const toggleMode = (mode: "log" | "recall", isOn: boolean) => {
+    setTapped(null);
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        if (prev.get("log") === "1") next.delete("log");
-        else next.set("log", "1");
+        next.delete("log");
+        next.delete("recall");
+        if (!isOn) next.set(mode, "1");
         return next;
       },
       { replace: true }
     );
   };
+  const toggleQuickLogMode = () => toggleMode("log", quickLogMode);
+  const toggleRecall = () => {
+    hideAllVerses();
+    toggleMode("recall", isRecalling);
+  };
+
+  const showVerse = (verseKey: string) => {
+    recall.show(verseKey);
+    // Sideways, the verse can be further down than the screen shows
+    const reader = readerRef.current;
+    const parts = reader?.querySelectorAll(`[data-verse-key="${verseKey}"]`);
+    if (!reader || !parts?.length || reader.scrollHeight <= reader.clientHeight) return;
+    const top = parts[0].getBoundingClientRect().top;
+    const bottom = parts[parts.length - 1].getBoundingClientRect().bottom;
+    const roomTop = reader.getBoundingClientRect().top + reader.clientHeight * 0.15;
+    const roomBottom = reader.getBoundingClientRect().top + reader.clientHeight * 0.8;
+    if (top >= roomTop && bottom <= roomBottom) return;
+    const isCalm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    reader.scrollBy({ top: top - roomTop, behavior: isCalm ? "auto" : "smooth" });
+  };
+
+  const handleTapVerse = (verseKey: string) => {
+    if (recall.isHidden(verseKey)) {
+      setTapped(null);
+      showVerse(verseKey);
+    } else {
+      setTapped(verseKey === tappedKey ? null : { pageNumber: pageData.pageNumber, verseKey });
+    }
+  };
 
   const handleOpenVerse = (verseKey: string) => {
+    setTapped(null);
     const next = new URLSearchParams(searchParams);
     next.set("verse", verseKey);
     setSearchParams(next, { state: VERSE_SHEET_STATE });
@@ -177,6 +230,12 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
     <div
       ref={readerRef}
       className="is-immersive-reader is-fullscreen-reader"
+      onClick={(e) => {
+        const isOnVerse =
+          e.target instanceof Element &&
+          e.target.closest(".mushaf-word-btn, .mushaf-ayah-end, .verse-bubble");
+        if (!isOnVerse) setTapped(null);
+      }}
       onTouchStart={(e) => {
         swipeBackHandlers.onTouchStart(e);
         pageSwipeHandlers.onTouchStart(e);
@@ -205,13 +264,59 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
           surahs={dataset.surahs}
           progressByVerse={progressByVerse}
           immersive
-          onSelectVerse={handleOpenVerse}
+          onSelectVerse={handleTapVerse}
+          selectedVerseKey={tappedKey ?? activeVerseKey}
+          isWordHidden={isRecalling ? recall.isWordHidden : undefined}
           onToggleQuickLog={quickLogMode ? (verseKey) => toggleVerse(verseKey) : undefined}
           onOpenOverview={() => navigate(section.overviewPath)}
         />
+        {tappedKey && (
+          <VerseBubble
+            key={tappedKey}
+            verseKey={tappedKey}
+            logLabel={kindLabel}
+            isLogged={loggedToday.has(tappedKey)}
+            onGrade={() => handleOpenVerse(tappedKey)}
+            onToggleLog={() => toggleVerse(tappedKey)}
+            onHide={
+              isRecalling
+                ? () => {
+                    recall.hide(tappedKey);
+                    setTapped(null);
+                  }
+                : undefined
+            }
+          />
+        )}
       </div>
 
-      {quickLogMode ? (
+      {isRecalling && !(isAllShown && planItems.length > 0) ? (
+        <RecallBar
+          shownCount={recall.shownCount}
+          verseCount={pageVerseKeys.length}
+          isLogged={pageVerseKeys.every((key) => isLoggedToday(key, "revision"))}
+          isLastPage={pageData.pageNumber >= 604}
+          onHint={() => {
+            setTapped(null);
+            recall.giveHint();
+          }}
+          onShowNext={() => {
+            setTapped(null);
+            if (recall.nextKey) showVerse(recall.nextKey);
+          }}
+          onHideAll={() => {
+            setTapped(null);
+            hideAllVerses();
+            readerRef.current?.scrollTo(0, 0);
+          }}
+          onLog={() => {
+            logVerses(pageVerseKeys, "revision", `Page ${pageData.pageNumber} logged as Revision`);
+            goToPage(pageData.pageNumber + 1);
+          }}
+          onNextPage={() => goToPage(pageData.pageNumber + 1)}
+          onClose={toggleRecall}
+        />
+      ) : quickLogMode ? (
         <div className="reader-log-bar is-picking" data-no-page-swipe="true">
           <LogKindPicker compact />
           <button type="button" className="btn btn-primary" onClick={toggleQuickLogMode}>
@@ -223,6 +328,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
           key={pageData.pageNumber}
           items={planItems}
           onFinish={() => navigate("/dashboard")}
+          onRecall={isRecalling ? undefined : toggleRecall}
         />
       ) : searchParams.get("read") === "1" ? (
         <ReadingBar
@@ -257,6 +363,8 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
           onOpenOverview={() => navigate(section.overviewPath)}
           onJumpPage={goToPage}
           onToggleQuickLog={toggleQuickLogMode}
+          isRecalling={isRecalling}
+          onToggleRecall={toggleRecall}
           logKindLabel={kindLabel}
           isBookmarked={isBookmarked}
           onToggleBookmark={() => setReadingPage(isBookmarked ? null : pageData.pageNumber)}
@@ -277,7 +385,8 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
       <VerseStatusSheet
         verseSlot={selectedSlot}
         record={selectedSlot ? progressByVerse[selectedSlot.verseKey] : undefined}
-        defaultAyatVisibility={defaultAyatVisibility}
+        // The next verse may still be hidden on the page
+        defaultAyatVisibility={isRecalling ? "hidden" : defaultAyatVisibility}
         prevVerseKey={prevVerseKey}
         nextVerseKey={nextVerseKey}
         advanceToVerseKey={advanceToVerseKey}

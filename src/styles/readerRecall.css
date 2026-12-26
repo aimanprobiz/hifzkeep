@@ -1,0 +1,123 @@
+/* Buttons beside a tapped verse */
+.is-fullscreen-reader .reader-canvas {
+  position: relative;
+}
+
+.verse-bubble {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  border-radius: 14px;
+  background: var(--accent-primary);
+  color: var(--accent-primary-text);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.28);
+  transform-origin: var(--arrow, 50%) calc(100% + 6px);
+  animation: verse-bubble-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.verse-bubble.is-below {
+  transform-origin: var(--arrow, 50%) -6px;
+}
+
+.verse-bubble::after {
+  content: "";
+  position: absolute;
+  left: var(--arrow, 50%);
+  bottom: -5px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 2px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.verse-bubble.is-below::after {
+  top: -5px;
+  bottom: auto;
+}
+
+.verse-bubble button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.verse-bubble button + button {
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.verse-bubble button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+  border-radius: 14px;
+}
+
+@keyframes verse-bubble-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+.is-immersive-reader.is-fullscreen-reader
+  .mushaf-word-line
+  :is(.mushaf-word-btn, .mushaf-gap).is-selected.is-selected {
+  --band: color-mix(in srgb, var(--accent-primary) 17%, transparent);
+}
+
+/* Revising from memory. Hidden words keep their place, so nothing moves when they appear. */
+.is-fullscreen-reader .mushaf-word-line :is(.mushaf-word-btn, .mushaf-gap) {
+  transition: opacity 220ms ease-out;
+}
+
+.is-fullscreen-reader .mushaf-word-line :is(.mushaf-word-btn, .mushaf-gap).is-concealed {
+  opacity: 0;
+  transition: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.reader-log-bar.is-recall {
+  gap: 8px;
+}
+
+.reader-log-bar.is-recall .btn {
+  min-height: 46px;
+  padding-inline: 13px;
+}
+
+.reader-log-bar.is-recall .btn-primary {
+  flex: 1;
+}
+
+.recall-count {
+  opacity: 0.8;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verse-bubble {
+    animation: none;
+  }
+
+  .is-fullscreen-reader .mushaf-word-line :is(.mushaf-word-btn, .mushaf-gap) {
+    transition: none;
+  }
+}
