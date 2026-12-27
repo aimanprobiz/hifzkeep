@@ -1,5 +1,5 @@
 import React, { useRef } from "react";
-import { ArrowLeft, Menu } from "lucide-react";
+import { ArrowLeft, Globe, Menu } from "lucide-react";
 import { useHideOnScroll } from "../hooks/useHideOnScroll";
 
 interface ReaderBarProps {
@@ -11,6 +11,8 @@ interface ReaderBarProps {
   isSheetOpen: boolean;
   onBack: () => void;
   onOpenMenu: () => void;
+  isTranslated: boolean;
+  onToggleTranslation: () => void;
 }
 
 /** Bar above the Mushaf page. Where the page scrolls, it leaves and returns like the tabs do. */
@@ -22,6 +24,8 @@ export const ReaderBar: React.FC<ReaderBarProps> = ({
   isSheetOpen,
   onBack,
   onOpenMenu,
+  isTranslated,
+  onToggleTranslation,
 }) => {
   const barRef = useRef<HTMLElement | null>(null);
   const isHidden = useHideOnScroll({
@@ -34,7 +38,7 @@ export const ReaderBar: React.FC<ReaderBarProps> = ({
   return (
     <header
       ref={barRef}
-      className={`reader-bar ${isHidden ? "is-hidden" : ""}`}
+      className={`reader-bar has-globe ${isHidden ? "is-hidden" : ""}`}
       data-no-page-swipe="true"
     >
       <button type="button" className="reader-bar-btn" onClick={onBack} aria-label="Go back">
@@ -44,16 +48,27 @@ export const ReaderBar: React.FC<ReaderBarProps> = ({
         <span className="reader-bar-name">{title}</span>
         <span className="reader-bar-sub">{subtitle}</span>
       </button>
-      <button
-        type="button"
-        className="reader-bar-btn"
-        onClick={onOpenMenu}
-        aria-label="Open page menu"
-        aria-haspopup="dialog"
-        aria-expanded={menuOpen}
-      >
-        <Menu size={22} strokeWidth={2.2} aria-hidden="true" />
-      </button>
+      <div className="reader-bar-end">
+        <button
+          type="button"
+          className="reader-bar-btn"
+          onClick={onToggleTranslation}
+          aria-label="Page in English"
+          aria-pressed={isTranslated}
+        >
+          <Globe size={21} strokeWidth={2.1} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="reader-bar-btn"
+          onClick={onOpenMenu}
+          aria-label="Open page menu"
+          aria-haspopup="dialog"
+          aria-expanded={menuOpen}
+        >
+          <Menu size={22} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      </div>
     </header>
   );
 };

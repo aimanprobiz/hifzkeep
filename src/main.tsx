@@ -23,6 +23,7 @@ import "./styles/immersiveReader.css";
 import "./styles/readerFullscreenHud.css";
 import "./styles/readerAmbientControls.css";
 import "./styles/readerRecall.css";
+import "./styles/translation.css";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

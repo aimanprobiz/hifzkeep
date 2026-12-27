@@ -67,6 +67,37 @@ export function splitJoinedWords(rows: MushafLineRow[]): MushafLineRow[] {
   );
 }
 
+/**
+ * The print's words for each word of the text source, given a verse without its marker.
+ * Signs that are words of their own in the print go with the word they belong to: the
+ * quarter sign with the one after it, the prostration sign with the one before it.
+ * Null when the two don't line up.
+ */
+export function groupPrintWordsBySource(
+  verseKey: string,
+  printWords: MushafWordToken[],
+  sourceCount: number
+): MushafWordToken[][] | null {
+  const groups: MushafWordToken[][] = [];
+  let leadingSigns: MushafWordToken[] = [];
+  let isSecondHalf = false;
+  for (const word of printWords) {
+    if (word.charTypeName === "sign") {
+      const previous = groups.at(-1);
+      if (previous) previous.push(word);
+      else leadingSigns.push(word);
+    } else if (isSecondHalf) {
+      groups.at(-1)?.push(word);
+      isSecondHalf = false;
+    } else {
+      groups.push([...leadingSigns, word]);
+      leadingSigns = [];
+      isSecondHalf = groups.length === JOINED_WORDS[verseKey];
+    }
+  }
+  return groups.length === sourceCount && leadingSigns.length === 0 ? groups : null;
+}
+
 export function parseMushafScript(value: unknown): MushafScript {
   return value === "imlaei" || value === "print-1441" ? value : "uthmani";
 }

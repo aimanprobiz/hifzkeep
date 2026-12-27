@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { Check, EyeOff, GraduationCap, Plus } from "lucide-react";
+import { Check, EyeOff, GraduationCap, Languages, Plus } from "lucide-react";
 
 interface VerseBubbleProps {
   verseKey: string;
@@ -7,6 +7,7 @@ interface VerseBubbleProps {
   isLogged: boolean;
   onGrade: () => void;
   onToggleLog: () => void;
+  onTranslate: () => void;
   /** Only while revising from memory. Takes the place of logging. */
   onHide?: () => void;
 }
@@ -25,6 +26,7 @@ export const VerseBubble: React.FC<VerseBubbleProps> = ({
   isLogged,
   onGrade,
   onToggleLog,
+  onTranslate,
   onHide,
 }) => {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -103,8 +105,8 @@ export const VerseBubble: React.FC<VerseBubbleProps> = ({
       data-no-page-swipe="true"
     >
       <button type="button" onClick={onGrade} aria-haspopup="dialog">
-        <GraduationCap size={17} aria-hidden="true" />
-        <span>Grade {verseKey}</span>
+        <GraduationCap size={18} aria-hidden="true" />
+        <span>Grade</span>
       </button>
       {onHide ? (
         <button type="button" onClick={onHide}>
@@ -128,6 +130,10 @@ export const VerseBubble: React.FC<VerseBubbleProps> = ({
           </span>
         </button>
       )}
+      <button type="button" onClick={onTranslate} aria-haspopup="dialog">
+        <Languages size={17} aria-hidden="true" />
+        <span>Translation</span>
+      </button>
     </div>
   );
 };

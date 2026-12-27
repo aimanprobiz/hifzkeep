@@ -1,0 +1,258 @@
+/* The page in English */
+.reader-bar.has-globe {
+  grid-template-columns: 96px minmax(0, 1fr) 96px;
+}
+
+.reader-bar.has-globe > .reader-bar-btn {
+  width: 48px;
+}
+
+.reader-bar-end {
+  display: grid;
+  grid-template-columns: 48px 48px;
+}
+
+.reader-bar-btn[aria-pressed="true"] > svg {
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  color: var(--accent-primary-text);
+}
+
+.page-translation {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 8px 20px;
+  color: var(--reader-ink);
+}
+
+.page-translation h2 {
+  margin: 14px 10px 6px;
+  color: var(--accent-primary);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.page-translation-verse {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+  padding: 11px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.6;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.page-translation-verse:active {
+  background: var(--accent-soft);
+}
+
+.page-translation-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Held sideways, the whole reader scrolls, so its top bar can slide away */
+@media (orientation: landscape) and (max-height: 500px) {
+  .page-translation {
+    flex: 1 0 auto;
+    overflow: visible;
+    padding-inline: var(--bar-side);
+  }
+}
+
+/* One verse */
+.translation-sheet {
+  overflow-x: hidden;
+  touch-action: pan-y;
+}
+
+.translation-sheet-top {
+  position: sticky;
+  top: -12px;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  margin: -12px -18px 0;
+  padding: 12px 18px 10px;
+  background: var(--bg-surface);
+}
+
+.translation-sheet-top h2 {
+  overflow: hidden;
+  margin: 0;
+  font-size: 17px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.translation-sheet-top .btn {
+  min-height: 42px;
+  padding: 6px 11px;
+}
+
+.translation-sheet-top .btn:disabled {
+  opacity: 0.4;
+}
+
+.translation-sheet-body {
+  min-height: 46dvh;
+}
+
+.translation-text {
+  margin: 6px 0 0;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.translation-notes {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.translation-notes summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.translation-notes p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.translation-sheet-body h3 {
+  margin: 18px 0 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.word-meanings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.word-meanings li {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  min-width: 62px;
+  padding: 4px 12px 9px;
+  border-radius: 12px;
+  background: var(--bg-surface-alt);
+}
+
+.word-meanings [lang="ar"] {
+  font-family: "UthmanicHafs", "Amiri Quran", "Noto Naskh Arabic", "Geeza Pro", "Tahoma", serif;
+  font-size: 27px;
+  line-height: 1.95;
+  white-space: nowrap;
+}
+
+.word-meanings.is-imlaei [lang="ar"] {
+  font-family: "Noto Naskh Arabic", "Geeza Pro", "Tahoma", sans-serif;
+  font-weight: 600;
+}
+
+/* A few of the print's words have a stray speck far to their right, which this trims */
+.word-meanings.is-print li {
+  overflow: hidden;
+  padding-inline: 15px;
+}
+
+/* The room above and below is for the print's tallest marks and longest tails */
+.word-meanings.is-print [lang="ar"] {
+  padding-block: 6px 11px;
+  font-size: 30px;
+  line-height: 1.95;
+}
+
+/* The print's words have no reading direction of their own */
+.word-meanings.is-print [lang="ar"] > span {
+  display: inline-block;
+}
+
+.word-meanings [lang="en"] {
+  max-width: 170px;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.translation-credit {
+  margin: 18px 10px 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.translation-credit + .translation-credit {
+  margin-top: 2px;
+}
+
+.translation-sheet .translation-credit {
+  margin-inline: 0;
+}
+
+.translation-credit a {
+  color: inherit;
+}
+
+.translation-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.translation-loading {
+  height: 60px;
+  border-radius: 12px;
+  background: var(--bg-surface-alt);
+}
+
+.translation-loading.is-tall {
+  height: 150px;
+}
+
+.translation-loading.is-page {
+  height: 100%;
+  background: transparent;
+}

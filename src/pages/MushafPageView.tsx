@@ -30,6 +30,8 @@ import { ReaderMenu } from "../components/ReaderMenu";
 import { MushafLinePage } from "../components/MushafLinePage";
 import { RecallBar } from "../components/RecallBar";
 import { VerseBubble } from "../components/VerseBubble";
+import { PageTranslation } from "../components/PageTranslation";
+import { TranslationSheet } from "../components/TranslationSheet";
 import { useRecall } from "../hooks/useRecall";
 import { VerseStatusSheet } from "../components/VerseStatusSheet";
 import { VERSE_SHEET_STATE } from "../domain/verseNavigation";
@@ -60,6 +62,9 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
 
   const isRecalling = searchParams.get("recall") === "1";
   const quickLogMode = searchParams.get("log") === "1" && !isRecalling;
+  // The page in English takes the Mushaf's place, and leaves the other modes as they were
+  const isTranslated = searchParams.get("en") === "1";
+  const translatedKey = searchParams.get("tr");
   const [menuOpen, setMenuOpen] = useState(false);
 
   const { kind, kindLabel, loggedToday, isLoggedToday, newVerses, toggleVerse, logVerses, openLog, readingPage, setReadingPage } = usePracticeLog();
@@ -72,7 +77,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   const readerRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     readerRef.current?.scrollTo(0, 0);
-  }, [pageData.pageNumber]);
+  }, [pageData.pageNumber, isTranslated]);
 
   const pageVerseKeys = useMemo(() => pageData.verses.map((v) => v.verseKey), [pageData.verses]);
 
@@ -124,6 +129,8 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   );
 
   const activeVerseKey = searchParams.get("verse");
+  const translatedSlot = findVerseSlotAcrossDataset(dataset, translatedKey);
+  const isSheetOpen = Boolean(activeVerseKey ?? translatedKey);
   const selectedSlot = useMemo(
     () => findVerseSlotAcrossDataset(dataset, activeVerseKey),
     [dataset, activeVerseKey]
@@ -152,15 +159,16 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
       hideAllVerses();
       const next = new URLSearchParams(searchParams);
       next.delete("verse");
+      next.delete("tr");
       const qs = next.toString();
       navigate(`/page/${clamped}${qs ? `?${qs}` : ""}`, { replace: true });
     },
     [hideAllVerses, navigate, pageData.pageNumber, searchParams]
   );
 
-  const swipeBackHandlers = useSwipeBack(!activeVerseKey && !menuOpen, () => navigate(readReaderOrigin()));
+  const swipeBackHandlers = useSwipeBack(!isSheetOpen && !menuOpen, () => navigate(readReaderOrigin()));
   const pageSwipeHandlers = usePageSwipe({
-    disabled: Boolean(activeVerseKey) || menuOpen,
+    disabled: isSheetOpen || menuOpen,
     onSwipeLeft: () => goToPage(pageData.pageNumber - 1),
     onSwipeRight: () => goToPage(pageData.pageNumber + 1),
   });
@@ -234,6 +242,37 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
     setSearchParams(next, { state: VERSE_SHEET_STATE });
   };
 
+  const toggleTranslation = () => {
+    setTapped(null);
+    const next = new URLSearchParams(searchParams);
+    if (isTranslated) next.delete("en");
+    else next.set("en", "1");
+    setSearchParams(next, { replace: true });
+  };
+
+  const handleOpenTranslation = (verseKey: string) => {
+    setTapped(null);
+    const next = new URLSearchParams(searchParams);
+    next.set("tr", verseKey);
+    setSearchParams(next, { state: VERSE_SHEET_STATE });
+  };
+
+  const handleNavigateTranslation = (verseKey: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.set("tr", verseKey);
+    setSearchParams(next, { replace: true, state: window.history.state?.usr });
+  };
+
+  const handleCloseTranslation = () => {
+    if (window.history.state?.usr?.verseSheet) {
+      navigate(-1);
+      return;
+    }
+    const next = new URLSearchParams(searchParams);
+    next.delete("tr");
+    setSearchParams(next, { replace: true });
+  };
+
   const handleNavigateVerse = (targetVerseKey: string) => {
     const next = new URLSearchParams(searchParams);
     next.set("verse", targetVerseKey);
@@ -270,45 +309,56 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
         subtitle={`Juz' ${pageData.juzNumbers.join(", ")} · ${pageAggregate.completionPercent}% memorized`}
         pageNumber={pageData.pageNumber}
         menuOpen={menuOpen}
-        isSheetOpen={Boolean(activeVerseKey)}
+        isSheetOpen={isSheetOpen}
         onBack={() => navigate(readReaderOrigin())}
         onOpenMenu={() => setMenuOpen(true)}
+        isTranslated={isTranslated}
+        onToggleTranslation={toggleTranslation}
       />
 
-      <div className="reader-canvas">
-        <MushafLinePage
-          pageNumber={pageData.pageNumber}
-          juzNumbers={pageData.juzNumbers}
+      {isTranslated ? (
+        <PageTranslation
+          page={pageData}
           surahs={dataset.surahs}
-          progressByVerse={progressByVerse}
-          immersive
-          onSelectVerse={handleTapVerse}
-          selectedVerseKey={tappedKey ?? activeVerseKey}
-          isWordHidden={isRecalling ? recall.isWordHidden : undefined}
-          onToggleQuickLog={quickLogMode ? (verseKey) => toggleVerse(verseKey) : undefined}
-          onOpenOverview={() => navigate(section.overviewPath)}
+          onSelectVerse={handleOpenTranslation}
         />
-        {tappedKey && (
-          <VerseBubble
-            key={tappedKey}
-            verseKey={tappedKey}
-            logLabel={kindLabel}
-            isLogged={loggedToday.has(tappedKey)}
-            onGrade={() => handleOpenVerse(tappedKey)}
-            onToggleLog={() => toggleVerse(tappedKey)}
-            onHide={
-              isRecalling
-                ? () => {
-                    recall.hide(tappedKey);
-                    setTapped(null);
-                  }
-                : undefined
-            }
+      ) : (
+        <div className="reader-canvas">
+          <MushafLinePage
+            pageNumber={pageData.pageNumber}
+            juzNumbers={pageData.juzNumbers}
+            surahs={dataset.surahs}
+            progressByVerse={progressByVerse}
+            immersive
+            onSelectVerse={handleTapVerse}
+            selectedVerseKey={tappedKey ?? activeVerseKey ?? translatedKey}
+            isWordHidden={isRecalling ? recall.isWordHidden : undefined}
+            onToggleQuickLog={quickLogMode ? (verseKey) => toggleVerse(verseKey) : undefined}
+            onOpenOverview={() => navigate(section.overviewPath)}
           />
-        )}
-      </div>
+          {tappedKey && (
+            <VerseBubble
+              key={tappedKey}
+              verseKey={tappedKey}
+              logLabel={kindLabel}
+              isLogged={loggedToday.has(tappedKey)}
+              onGrade={() => handleOpenVerse(tappedKey)}
+              onToggleLog={() => toggleVerse(tappedKey)}
+              onTranslate={() => handleOpenTranslation(tappedKey)}
+              onHide={
+                isRecalling
+                  ? () => {
+                      recall.hide(tappedKey);
+                      setTapped(null);
+                    }
+                  : undefined
+              }
+            />
+          )}
+        </div>
+      )}
 
-      {isRecalling && !(isAllShown && planItems.length > 0) ? (
+      {isRecalling && !isTranslated && !(isAllShown && planItems.length > 0) ? (
         <RecallBar
           shownCount={recall.shownCount}
           verseCount={pageVerseKeys.length}
@@ -334,7 +384,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
           onNextPage={() => goToPage(pageData.pageNumber + 1)}
           onClose={toggleRecall}
         />
-      ) : quickLogMode ? (
+      ) : quickLogMode && !isTranslated ? (
         <div className="reader-log-bar is-picking" data-no-page-swipe="true">
           <LogKindPicker compact />
           <button type="button" className="btn btn-primary" onClick={toggleQuickLogMode}>
@@ -368,7 +418,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
         </button>
       )}
 
-      {menuOpen && !activeVerseKey && (
+      {menuOpen && !isSheetOpen && (
         <ReaderMenu
           pageNumber={pageData.pageNumber}
           section={section}
@@ -397,6 +447,21 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
             openLog({ scope: "page", pageNumber: pageData.pageNumber });
           }}
           onApplyBulkStatus={handleBulkPick}
+        />
+      )}
+
+      {translatedKey && translatedSlot && (
+        <TranslationSheet
+          verseKey={translatedKey}
+          pageNumber={translatedSlot.pageNumber}
+          surahName={
+            dataset.surahs.find((s) => s.number === Number(translatedKey.split(":")[0]))
+              ?.nameTransliterated ?? "Verse"
+          }
+          prevVerseKey={getAdjacentVerseKey(dataset, translatedKey, -1)}
+          nextVerseKey={getAdjacentVerseKey(dataset, translatedKey, 1)}
+          onNavigateVerse={handleNavigateTranslation}
+          onClose={handleCloseTranslation}
         />
       )}
 
