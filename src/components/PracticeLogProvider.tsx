@@ -150,6 +150,13 @@ export const PracticeLogProvider: React.FC<PracticeLogProviderProps> = ({
             ? removeFromLog(logs, todayKey, [verseKey], kind)
             : addToLog(logs, todayKey, [verseKey], kind, progress)
         );
+        // The last verse of the bookmarked page finishes it, as logging the whole page does
+        const isOnBookmark =
+          readingPage &&
+          dataset.pages[readingPage - 1].verses.some((v) => v.verseKey === verseKey);
+        if (!isOnBookmark || loggedToday.has(verseKey)) return;
+        const nextReadingPage = bookmarkAfter([...loggedToday, verseKey], kind);
+        if (nextReadingPage !== readingPage) onSetReadingPage(nextReadingPage);
       },
       logVerses: (verseKeys, ofKind, message = `${count(verseKeys.length)} logged`) =>
         changeLog(

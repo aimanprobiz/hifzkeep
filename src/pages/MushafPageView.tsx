@@ -96,6 +96,9 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   }, [tappedKey]);
 
   const loggedOnPage = pageVerseKeys.filter((k) => loggedToday.has(k)).length;
+  const isPageLogged = loggedOnPage === pageVerseKeys.length;
+  // Picking carries on there. On a page that isn't finished, Done stops it.
+  const doneOpensNextPage = isPageLogged && pageData.pageNumber < 604;
 
   const pageSurahLabel = useMemo(() => {
     const names = pageData.banners.map((b) => b.nameTransliterated);
@@ -387,8 +390,16 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
       ) : quickLogMode && !isTranslated ? (
         <div className="reader-log-bar is-picking" data-no-page-swipe="true">
           <LogKindPicker compact />
-          <button type="button" className="btn btn-primary" onClick={toggleQuickLogMode}>
-            {loggedOnPage > 0 ? `Done (${loggedOnPage})` : "Done"}
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={doneOpensNextPage ? () => goToPage(pageData.pageNumber + 1) : toggleQuickLogMode}
+          >
+            {doneOpensNextPage
+              ? "Done, next page"
+              : loggedOnPage > 0
+                ? `Done (${loggedOnPage})`
+                : "Done"}
           </button>
         </div>
       ) : planItems.length > 0 ? (
@@ -436,7 +447,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
           logKindLabel={kindLabel}
           isBookmarked={isBookmarked}
           onToggleBookmark={() => setReadingPage(isBookmarked ? null : pageData.pageNumber)}
-          isPageLogged={loggedOnPage === pageVerseKeys.length}
+          isPageLogged={isPageLogged}
           onLogPage={() => {
             setMenuOpen(false);
             logVerses(pageVerseKeys, kind, `Page ${pageData.pageNumber} logged as ${kindLabel}`);
