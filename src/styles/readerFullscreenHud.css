@@ -53,7 +53,7 @@
 
 .is-fullscreen-reader .mushaf-lines-container.is-decorated-page {
   justify-content: center;
-  gap: 8px;
+  gap: min(2.2dvh, 20px);
   padding: 10px 8px;
 }
 

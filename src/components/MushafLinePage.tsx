@@ -32,8 +32,9 @@ const SHORT_PRINT_LINE = 0.9;
 const PROBE_FONT_PX = 20;
 // Smallest space between words, as a share of the font size
 const MIN_WORD_GAP = 0.12;
+// Space between words on pages 1 and 2, whose lines aren't stretched
+const ROUND_PAGE_WORD_GAP = 0.24;
 const MAX_FONT_PX = 40;
-const MAX_DECORATED_FONT_PX = 30;
 // A phone held sideways: the page fills the width and scrolls. Matches readerAmbientControls.css
 /** How far a letter can reach past the end of its line before the screen's edge cuts it, in ems. */
 const LINE_END_ROOM = 0.2;
@@ -61,6 +62,8 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
   isWordHidden,
 }) => {
   const quickLogEnabled = Boolean(onToggleQuickLog);
+  // As in the print, pages 1 and 2 have centred lines that together make a round shape
+  const isRoundPage = pageNumber <= 2;
   const linesContainerRef = useRef<HTMLDivElement | null>(null);
 
   const surahMap = useMemo(
@@ -143,7 +146,11 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
         line.style.paddingInlineEnd = toCss(linePaddings[i].end);
       });
 
-      const minWordGap = showsPrint ? MIN_PRINT_WORD_GAP : MIN_WORD_GAP;
+      const minWordGap = showsPrint
+        ? MIN_PRINT_WORD_GAP
+        : isRoundPage
+          ? ROUND_PAGE_WORD_GAP
+          : MIN_WORD_GAP;
       const fittingSizes = lines.map((line, i) => {
         let naturalWidth = PROBE_FONT_PX * (linePaddings[i].start + linePaddings[i].end);
         for (const child of Array.from(line.children)) {
@@ -162,26 +169,28 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
       const maxSize = isScrolling
         ? MAX_SCROLLING_FONT_PX
         : Math.min(
-            pageNumber <= 2 ? MAX_DECORATED_FONT_PX : MAX_FONT_PX,
+            MAX_FONT_PX,
             immersive && height > 0
               ? (height / Math.max(1, rows.length)) * 0.56
               : MAX_FONT_PX
           );
       const longestLineSize = Math.min(...fittingSizes);
-      const pageSize = Math.min(
-        Math.max(
-          longestLineSize / MIN_LARGE_PAGE_NARROWING,
-          Math.min(
-            availableWidth * TARGET_FONT_RATIO,
-            longestLineSize / (MIN_LINE_NARROWING * MIN_LINE_SHRINK)
-          )
-        ),
-        maxSize
+      const roundPageSize = longestLineSize / MIN_LARGE_PAGE_NARROWING;
+      const fullPageSize = Math.max(
+        roundPageSize,
+        Math.min(
+          availableWidth * TARGET_FONT_RATIO,
+          longestLineSize / (MIN_LINE_NARROWING * MIN_LINE_SHRINK)
+        )
       );
+      const pageSize = Math.min(isRoundPage ? roundPageSize : fullPageSize, maxSize);
 
       container.style.setProperty("--mushaf-font-size", `${pageSize.toFixed(2)}px`);
       lines.forEach((line, i) => {
-        line.classList.toggle("is-short", showsPrint && longestLineSize / fittingSizes[i] < SHORT_PRINT_LINE);
+        line.classList.toggle(
+          "is-short",
+          showsPrint && longestLineSize / fittingSizes[i] < SHORT_PRINT_LINE
+        );
         if (fittingSizes[i] >= pageSize) return;
         const lineSize = Math.min(pageSize, fittingSizes[i] / MIN_LINE_NARROWING);
         line.style.setProperty("--mushaf-font-size", `${lineSize.toFixed(2)}px`);
@@ -203,9 +212,7 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
 
     window.addEventListener("resize", fitLines);
     return () => window.removeEventListener("resize", fitLines);
-  }, [rows, isLoading, showsPrint, script, immersive, pageNumber]);
-
-  const skeletonLines = pageNumber <= 2 ? 8 : 15;
+  }, [rows, isLoading, showsPrint, script, immersive, isRoundPage]);
 
   const { newVerses, loggedToday, loggedTodayAnyKind } = usePracticeLog();
   // While picking verses, only the chosen kind counts, because a tap adds or removes that kind
@@ -245,8 +252,12 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
       )}
 
       {isLoading ? (
-        <div className="mushaf-skeleton-wrap" aria-busy="true" aria-label="Loading Mushaf page">
-          {Array.from({ length: skeletonLines }, (_, i) => (
+        <div
+          className={`mushaf-skeleton-wrap ${isRoundPage ? "is-round" : ""}`}
+          aria-busy="true"
+          aria-label="Loading Mushaf page"
+        >
+          {Array.from({ length: isRoundPage ? 8 : 15 }, (_, i) => (
             <div key={i} className="mushaf-skeleton-line" />
           ))}
         </div>
@@ -279,7 +290,7 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
       ) : (
         <div
           ref={linesContainerRef}
-          className={`mushaf-lines-container ${pageNumber <= 2 ? "is-decorated-page" : ""} ${
+          className={`mushaf-lines-container ${isRoundPage ? "is-decorated-page" : ""} ${
             script === "imlaei" ? "is-imlaei" : ""
           } ${showsPrint ? "is-print" : ""}`}
           dir="rtl"
