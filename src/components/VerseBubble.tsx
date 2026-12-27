@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { Check, EyeOff, GraduationCap, Languages, Plus } from "lucide-react";
+import { Check, GraduationCap, Languages, Plus } from "lucide-react";
 
 interface VerseBubbleProps {
   verseKey: string;
@@ -8,8 +8,6 @@ interface VerseBubbleProps {
   onGrade: () => void;
   onToggleLog: () => void;
   onTranslate: () => void;
-  /** Only while revising from memory. Takes the place of logging. */
-  onHide?: () => void;
 }
 
 /** Space between the bubble and the verse, and between it and the screen's edges. */
@@ -27,7 +25,6 @@ export const VerseBubble: React.FC<VerseBubbleProps> = ({
   onGrade,
   onToggleLog,
   onTranslate,
-  onHide,
 }) => {
   const ref = useRef<HTMLDivElement | null>(null);
   const [place, setPlace] = useState<{
@@ -108,28 +105,21 @@ export const VerseBubble: React.FC<VerseBubbleProps> = ({
         <GraduationCap size={18} aria-hidden="true" />
         <span>Grade</span>
       </button>
-      {onHide ? (
-        <button type="button" onClick={onHide}>
-          <EyeOff size={16} aria-hidden="true" />
-          <span>Hide</span>
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={onToggleLog}
-          aria-pressed={isLogged}
-          aria-label={`Log ${verseKey} as ${logLabel}`}
-        >
-          {isLogged ? (
-            <Check size={16} strokeWidth={2.8} aria-hidden="true" />
-          ) : (
-            <Plus size={16} aria-hidden="true" />
-          )}
-          <span>
-            {isLogged ? "Logged" : "Log"} {logLabel}
-          </span>
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={onToggleLog}
+        aria-pressed={isLogged}
+        aria-label={`Log ${verseKey} as ${logLabel}`}
+      >
+        {isLogged ? (
+          <Check size={16} strokeWidth={2.8} aria-hidden="true" />
+        ) : (
+          <Plus size={16} aria-hidden="true" />
+        )}
+        <span>
+          {isLogged ? "Logged" : "Log"} {logLabel}
+        </span>
+      </button>
       <button type="button" onClick={onTranslate} aria-haspopup="dialog">
         <Languages size={17} aria-hidden="true" />
         <span>Translation</span>

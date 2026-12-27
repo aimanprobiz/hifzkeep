@@ -229,12 +229,14 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
     );
   };
 
-  const handleTapVerse = (verseKey: string) => {
-    if (recall.isHidden(verseKey)) {
-      setTapped(null);
+  /** Revising from memory, a tap only shows or hides. Otherwise it opens the verse's buttons. */
+  const handleTapVerse = (verseKey: string, wordIndex?: number) => {
+    if (!isRecalling) {
+      setTapped(verseKey === tappedKey ? null : { pageNumber: pageData.pageNumber, verseKey });
+    } else if (recall.isWordHidden(verseKey, wordIndex)) {
       showVerse(verseKey);
     } else {
-      setTapped(verseKey === tappedKey ? null : { pageNumber: pageData.pageNumber, verseKey });
+      recall.hide(verseKey);
     }
   };
 
@@ -348,14 +350,6 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
               onGrade={() => handleOpenVerse(tappedKey)}
               onToggleLog={() => toggleVerse(tappedKey)}
               onTranslate={() => handleOpenTranslation(tappedKey)}
-              onHide={
-                isRecalling
-                  ? () => {
-                      recall.hide(tappedKey);
-                      setTapped(null);
-                    }
-                  : undefined
-              }
             />
           )}
         </div>
@@ -367,16 +361,11 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
           verseCount={pageVerseKeys.length}
           isLogged={pageVerseKeys.every((key) => isLoggedToday(key, "revision"))}
           isLastPage={pageData.pageNumber >= 604}
-          onHint={() => {
-            setTapped(null);
-            showHint();
-          }}
+          onHint={showHint}
           onShowNext={() => {
-            setTapped(null);
             if (recall.nextKey) showVerse(recall.nextKey);
           }}
           onHideAll={() => {
-            setTapped(null);
             hideAllVerses();
             readerRef.current?.scrollTo(0, 0);
           }}

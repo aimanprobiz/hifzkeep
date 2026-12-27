@@ -18,8 +18,7 @@ export function useRecall(isOn: boolean, pageNumber: number, verseKeys: string[]
   return {
     nextKey,
     shownCount: progress.shown.length,
-    isHidden: (verseKey: string) => isOn && !progress.shown.includes(verseKey),
-    /** Whether one word is hidden. Signs beside the words have no index. */
+    /** Whether one word is hidden. Verse numbers and signs have no index, and go by the whole verse. */
     isWordHidden: (verseKey: string, wordIndex: number | undefined) =>
       isOn &&
       !progress.shown.includes(verseKey) &&
@@ -37,7 +36,7 @@ export function useRecall(isOn: boolean, pageNumber: number, verseKeys: string[]
       setSaved({
         ...progress,
         shown: progress.shown.filter((key) => key !== verseKey),
-        hint: null,
+        hint: progress.hint?.verseKey === verseKey ? null : progress.hint,
       }),
     /** Shows one more word of the next verse. Its last word completes it. */
     giveHint: (wordCount: number) => {
