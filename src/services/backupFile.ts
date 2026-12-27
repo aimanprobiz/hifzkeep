@@ -37,7 +37,7 @@ async function saveFile(file: File): Promise<boolean> {
 /** Saves everything to a file. Returns its name, or null when the person cancelled. */
 export async function saveBackup(state: PersistedAppState): Promise<string | null> {
   const today = toLocalDateKey();
-  const file = new File([JSON.stringify(state, null, 2)], `hifz-backup-${today}.json`, {
+  const file = new File([JSON.stringify(state, null, 2)], `hifzkeep-backup-${today}.json`, {
     type: "application/json",
   });
   if (!(await saveFile(file))) return null;

@@ -11,9 +11,13 @@ import {
   buildMushafPageRows,
   splitJoinedWords,
 } from "../domain/mushafLineLayout";
+import { buildSyncedRows } from "../domain/syncedPage";
 import { listPrintFonts, PRINT_SOURCE } from "./printFonts";
+import { getPrintLayout } from "./printLayout";
+import { quranText } from "./quranText";
 import {
   readCachedMushafPage,
+  rememberMushafPage,
   writeCachedMushafPage,
 } from "./mushafPageCache";
 
@@ -277,10 +281,18 @@ export async function fetchMushafPageLayout(
   /** Pages saved before the print's lettering was added have to be fetched again. */
   needsGlyphs: boolean
 ): Promise<MushafPageLayoutPayload> {
+  const synced = await buildSyncedPage(pageNumber, quranText.getSaved());
+  if (synced) return synced;
+
+  // Until the text is on this device, pages saved before still open at once
   const cached = await readCachedMushafPage(pageNumber, MUSHAF_ID);
   if (cached && cached.rows.length > 0 && (!needsGlyphs || listPrintFonts(cached.rows))) {
+    void quranText.get();
     return cached;
   }
+
+  const firstSynced = await buildSyncedPage(pageNumber, quranText.get());
+  if (firstSynced) return firstSynced;
 
   const pending = inFlight.get(pageNumber);
   if (pending) return pending;
@@ -290,6 +302,30 @@ export async function fetchMushafPageLayout(
   return request;
 }
 
+async function buildSyncedPage(
+  pageNumber: number,
+  loadingText: ReturnType<typeof quranText.get>
+): Promise<MushafPageLayoutPayload | null> {
+  const text = await loadingText;
+  if (!text) return null;
+  try {
+    const rows = buildSyncedRows(await getPrintLayout(pageNumber), text);
+    const lineCount = Math.max(...rows.map((row) => row.lineNumber));
+    const page = {
+      pageNumber,
+      mushafId: MUSHAF_ID,
+      lineCount,
+      rows,
+      fetchedAt: new Date().toISOString(),
+    };
+    rememberMushafPage(page);
+    return page;
+  } catch {
+    return null;
+  }
+}
+
+/** The way pages loaded before, from Quran.com's retired service. For when the new one fails. */
 async function downloadPage(
   pageNumber: number,
   cached: MushafPageLayoutPayload | null

@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "madani-hifz-v6";
+﻿const CACHE_NAME = "madani-hifz-v7";
 // Mushaf fonts saved by src/services/printFonts.ts, kept when the app updates
 const PRINT_FONT_CACHE = "madani-hifz-print-fonts";
 const CORE_ASSETS = [
@@ -27,6 +27,8 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // The app keeps its own copy of this, and checks it for corrections
+  if (url.pathname.startsWith("/api/")) return;
   // Local development: never serve cached source files
   if (["localhost", "127.0.0.1"].includes(url.hostname)) return;
 

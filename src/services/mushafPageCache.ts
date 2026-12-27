@@ -66,6 +66,16 @@ export async function readCachedMushafPage(
   }
 }
 
+/** Clears what is saved on the device. Pages already open stay as they are. */
+export async function clearCachedMushafPages(): Promise<void> {
+  await (await getCacheDb())?.clear(STORE_NAME);
+}
+
+/** Until the app closes. */
+export function rememberMushafPage(page: MushafPageLayoutPayload): void {
+  memoryCache.set(makeMushafCacheKey(page.pageNumber, page.mushafId), page);
+}
+
 export async function writeCachedMushafPage(
   payload: MushafPageLayoutPayload
 ): Promise<void> {

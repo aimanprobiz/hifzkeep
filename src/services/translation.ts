@@ -1,4 +1,5 @@
 import { openDB, type DBSchema } from "idb";
+import { quranText, wordMeanings } from "./quranText";
 
 /**
  * English translation of the meanings, from QuranEnc.com. Its terms ask apps to show the text
@@ -122,11 +123,43 @@ interface WordRaw {
   translation?: { text?: string | null };
 }
 
+function joinMeanings(
+  verseKey: string,
+  text: Awaited<ReturnType<typeof quranText.get>>,
+  meanings: Awaited<ReturnType<typeof wordMeanings.get>>
+): WordMeaning[] | null {
+  // Without the verse's end marker
+  const words = text?.[verseKey]?.slice(0, -1);
+  const english = meanings?.[verseKey];
+  if (!words || words.length !== english?.length) return null;
+  return words.map(([id, textQpcHafs, textImlaei], i) => ({
+    id,
+    textQpcHafs,
+    textImlaei,
+    meaning: english[i],
+  }));
+}
+
 /** The words of a verse, each with its English meaning, from Quran.com. */
 export const fetchWordMeanings = once(async (verseKey: string) => {
+  const synced = joinMeanings(
+    verseKey,
+    await quranText.getSaved(),
+    await wordMeanings.getSaved()
+  );
+  if (synced) {
+    // Verses saved from the retired service aren't needed any more
+    void tryStorage(async () => (await getDb()).clear("words"));
+    return synced;
+  }
+
+  const loading = Promise.all([quranText.get(), wordMeanings.get()]);
   const saved = await tryStorage(async () => (await getDb()).get("words", verseKey));
   if (saved) return saved;
+  const downloaded = joinMeanings(verseKey, ...(await loading));
+  if (downloaded) return downloaded;
 
+  // The way it worked before, from the retired service, for when the new one fails
   const data = await getJson<{ verse: { words: WordRaw[] } }>(
     `https://api.quran.com/api/v4/verses/by_key/${verseKey}?words=true&word_fields=text_qpc_hafs,text_imlaei&word_translation_language=en`
   );

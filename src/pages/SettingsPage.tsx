@@ -4,6 +4,7 @@ import { Eye, EyeOff, Moon, Sun } from "lucide-react";
 import type { AyatVisibilityMode, MushafScript } from "../types/memorization";
 import type { PersistedAppState } from "../services/storageDb";
 import { readLastBackup, saveBackup } from "../services/backupFile";
+import { AboutCard } from "../components/AboutCard";
 import { BackupCard } from "../components/BackupCard";
 import { ClearDataCard } from "../components/ClearDataCard";
 import { ScriptSample } from "../components/ScriptSample";
@@ -129,6 +130,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         onClear={onClearData}
         onUndo={onUndoClear}
       />
+      <AboutCard />
     </div>
   );
 };

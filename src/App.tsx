@@ -12,6 +12,7 @@ import { buildDailyPlan } from "./domain/dailyPlan";
 import { updateLoggedGrades, type DailyLogs } from "./domain/practiceLog";
 import { PracticeLogProvider } from "./components/PracticeLogProvider";
 import { createSeedMadaniDataset } from "./data/seedSample";
+import { PrivacyPage, TermsPage } from "./pages/LegalPage";
 import { MushafScriptContext } from "./hooks/useMushafScript";
 import { loadMadani1440Dataset } from "./data/madani1440Loader";
 import {
@@ -377,6 +378,8 @@ export const App: React.FC = () => {
                 />
               }
             />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
             <Route path="*" element={<Navigate to="/surahs" replace />} />
           </Routes>
           )}

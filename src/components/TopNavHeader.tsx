@@ -85,7 +85,7 @@ export const TopNavHeader: React.FC = () => {
       aria-hidden={isHidden || undefined}
     >
       <div className="top-nav-title-row">
-        <span className="top-nav-brand">Al-Quran</span>
+        <span className="top-nav-brand">HifzKeep</span>
         <button
           type="button"
           className={`top-nav-gear ${isSettingsActive ? "active" : ""}`}

@@ -165,3 +165,46 @@
   font-family: "Noto Naskh Arabic", "Geeza Pro", "Tahoma", sans-serif;
   font-size: 14px;
 }
+
+/* Privacy policy and terms */
+.legal-page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 640px;
+  margin-inline: auto;
+  padding-block: 14px 40px;
+  line-height: 1.6;
+}
+
+.legal-page :is(h1, h2, p, ul) {
+  margin: 0;
+}
+
+.legal-page h1 {
+  font-size: 24px;
+}
+
+.legal-page h2 {
+  font-size: 17px;
+}
+
+.legal-page section {
+  display: grid;
+  gap: 8px;
+}
+
+.legal-page ul {
+  display: grid;
+  gap: 6px;
+  padding-inline-start: 20px;
+}
+
+:is(.legal-page, .settings-card p) a:not(.btn) {
+  color: var(--accent-primary);
+}
+
+:is(.legal-page, .settings-card) a.btn {
+  text-decoration: none;
+}

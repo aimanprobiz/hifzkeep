@@ -1,7 +1,7 @@
 ﻿{
-  "name": "Madani 1440 Hifz",
-  "short_name": "Madani Hifz",
-  "description": "Madani 1440 Hifz offline-first PWA with verse-number boxes and mastery roll-ups.",
+  "name": "HifzKeep",
+  "short_name": "HifzKeep",
+  "description": "Read, memorise and revise the Quran, and keep track of your progress.",
   "id": "/dashboard",
   "start_url": "/surahs",
   "scope": "/",
