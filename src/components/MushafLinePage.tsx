@@ -16,7 +16,8 @@ interface MushafLinePageProps {
   surahs: SurahInfo[];
   progressByVerse: Record<string, VerseProgressRecord>;
   immersive?: boolean;
-  onSelectVerse: (verseKey: string) => void;
+  /** The index is the tapped word's place in its verse. A verse number has none. */
+  onSelectVerse: (verseKey: string, wordIndex?: number) => void;
   onToggleQuickLog?: (verseKey: string) => void;
   onOpenOverview: () => void;
   selectedVerseKey?: string | null;
@@ -218,11 +219,11 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
   // While picking verses, only the chosen kind counts, because a tap adds or removes that kind
   const markedAsLogged = quickLogEnabled ? loggedToday : loggedTodayAnyKind;
 
-  const handleTokenTap = (verseKey: string) => {
+  const handleTokenTap = ({ id, verseKey }: MushafWordToken) => {
     if (onToggleQuickLog) {
       onToggleQuickLog(verseKey);
     } else {
-      onSelectVerse(verseKey);
+      onSelectVerse(verseKey, wordIndexes.get(id));
     }
   };
 
@@ -366,7 +367,7 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
                         joinsPrevious
                           ? (e) => {
                               e.stopPropagation();
-                              handleTokenTap(word.verseKey);
+                              handleTokenTap(word);
                             }
                           : undefined
                       }
@@ -410,7 +411,7 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
                         data-word-index={wordIndexes.get(word.id)}
                         data-mastery-status={status}
                         style={showsPrint ? { fontFamily: word.glyph?.font } : undefined}
-                        onClick={() => handleTokenTap(word.verseKey)}
+                        onClick={() => handleTokenTap(word)}
                         aria-label={`Verse ${word.verseKey}${isConcealed ? ", hidden" : ""}${
                           isLogged ? ", logged today" : quickLogEnabled ? ", not logged today" : ""
                         }, status ${status}`}
