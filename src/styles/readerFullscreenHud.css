@@ -191,6 +191,35 @@
   font-size: 13px;
 }
 
+.reader-log-bar.is-reading .reading-bar-title {
+  margin-right: auto;
+}
+
+/* On a phone the page number goes above the buttons, which need the whole width */
+@media (max-width: 480px) {
+  .reader-log-bar.is-reading {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+
+  .is-reading .reading-bar-title {
+    flex-basis: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .reader-log-bar.is-reading .btn-primary {
+    flex: 1;
+  }
+}
+
+@media (max-width: 350px) {
+  .reader-log-bar.is-reading .btn-primary svg {
+    display: none;
+  }
+}
+
 .reader-log-bar .btn {
   min-height: 38px;
   padding: 6px 18px;

@@ -13,6 +13,7 @@ import {
   getNextKeyInList,
 } from "../domain/verseNavigation";
 import { getSectionForPage } from "../domain/quranSection";
+import type { LogKind } from "../types/dailyLog";
 import type { DailyPlan } from "../types/plan";
 import { listPlanItems } from "../domain/dailyPlan";
 import { PlanDoneBar } from "../components/PlanDoneBar";
@@ -194,6 +195,21 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   const toggleRecall = () => {
     hideAllVerses();
     toggleMode("recall", isRecalling);
+  };
+
+  const openPageLog = (kind?: LogKind) => {
+    setTapped(null);
+    openLog({
+      scope: "page",
+      pageNumber: pageData.pageNumber,
+      kind,
+      onPickVerses: isTranslated ? undefined : toggleQuickLogMode,
+      onLogged: (verseKeys) => {
+        // Carry on after the last page that was logged, if this page is finished too
+        if (!pageVerseKeys.every((key) => verseKeys.includes(key))) return;
+        goToPage(dataset.verseToPage[verseKeys[verseKeys.length - 1]] + 1);
+      },
+    });
   };
 
   /** Sideways, what was just shown can be further down than the screen reaches. */
@@ -402,6 +418,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
         <ReadingBar
           page={pageData}
           dailyTarget={readingTarget}
+          onLog={() => openPageLog("reading")}
           onRecall={isTranslated ? undefined : toggleRecall}
           onNext={() =>
             pageData.pageNumber < 604 ? goToPage(pageData.pageNumber + 1) : navigate("/dashboard")
@@ -417,19 +434,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
             setTapped(null);
             setMenuOpen(true);
           }}
-          onLog={() => {
-            setTapped(null);
-            openLog({
-              scope: "page",
-              pageNumber: pageData.pageNumber,
-              onPickVerses: isTranslated ? undefined : toggleQuickLogMode,
-              onLogged: (verseKeys) => {
-                // Carry on after the last page that was logged, if this page is finished too
-                if (!pageVerseKeys.every((key) => verseKeys.includes(key))) return;
-                goToPage(dataset.verseToPage[verseKeys[verseKeys.length - 1]] + 1);
-              },
-            });
-          }}
+          onLog={() => openPageLog()}
         />
       )}
 
