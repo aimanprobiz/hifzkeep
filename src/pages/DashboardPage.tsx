@@ -1,15 +1,14 @@
 import React, { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, Flame, RefreshCw } from "lucide-react";
+import { ChevronRight, RefreshCw } from "lucide-react";
 import type { MadaniDataset } from "../types/quran";
 import type { VerseProgressRecord } from "../types/memorization";
 import type { DailyLogEntry } from "../types/dailyLog";
 import type { DailyPlan, PlanSettings } from "../types/plan";
 import { refreshDailyPlan } from "../domain/dailyPlan";
 import { buildReviewLists } from "../domain/reviewSummary";
-import { computeStreakMetrics } from "../domain/streakMetrics";
-import { parseDateKey } from "../domain/dailyLogRollup";
 import { useTodayKey } from "../hooks/useTodayKey";
+import { TodayHero } from "../components/TodayHero";
 import { TodayPlan } from "../components/TodayPlan";
 
 interface DashboardPageProps {
@@ -34,11 +33,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const navigate = useNavigate();
 
   const todayKey = useTodayKey();
-
-  const streakMetrics = useMemo(
-    () => computeStreakMetrics(dailyLogsByDate, 10),
-    [dailyLogsByDate]
-  );
 
   const plan = useMemo(
     () =>
@@ -66,24 +60,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-      <div className="row-between">
-        <div>
-          <h1 style={{ margin: 0, fontSize: "22px", fontWeight: 700 }}>Today</h1>
-          <div style={{ fontSize: "13px" }} className="muted">
-            {parseDateKey(todayKey).toLocaleDateString(undefined, {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-            })}
-          </div>
-        </div>
-        {streakMetrics.currentStreakDays > 0 && (
-          <span className="pill today-streak-pill">
-            <Flame size={15} style={{ color: "var(--mastery-shaky)" }} aria-hidden="true" />
-            <span>{streakMetrics.currentStreakDays}-day streak</span>
-          </span>
-        )}
-      </div>
+      <TodayHero todayKey={todayKey} />
 
       <TodayPlan
         dataset={dataset}
@@ -95,7 +72,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       >
         {extraPractice.length > 0 && (
           <button type="button" className="card today-action" onClick={() => navigate("/review")}>
-            <RefreshCw size={22} style={{ color: "var(--accent-primary)" }} aria-hidden="true" />
+            <span className="plan-icon">
+              <RefreshCw size={21} aria-hidden="true" />
+            </span>
             <span className="today-action-text">
               <span className="today-action-title">Extra practice</span>
               <span className="today-action-sub muted">

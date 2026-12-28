@@ -102,49 +102,17 @@ select,
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .btn-primary {
   background: var(--accent-primary);
   border-color: var(--accent-primary);
   color: var(--accent-primary-text);
-}
-
-.bottom-nav {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 30;
-  background: var(--bg-surface);
-  border-top: 1px solid var(--border-subtle);
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-.bottom-nav-inner {
-  max-width: 760px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-}
-
-.nav-tab {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 56px;
-  border: 0;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.nav-tab.active {
-  color: var(--accent-primary);
 }
 
 .verse-box-grid {
@@ -207,11 +175,11 @@ select,
 }
 
 .page-section-menu {
-  width: 44px;
-  margin-right: -12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  flex-shrink: 0;
+  padding-left: 12px;
+  color: var(--accent-primary);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .verse-box {
@@ -373,10 +341,6 @@ select,
   color: var(--text-secondary);
 }
 
-.bottom-nav-inner {
-  grid-template-columns: repeat(4, 1fr);
-}
-
 .mode-segmented {
   display: inline-flex;
   gap: 6px;
@@ -479,12 +443,6 @@ select,
   font-weight: 800;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
-}
-
-.today-streak-pill {
-  flex-shrink: 0;
-  padding: 6px 12px;
-  font-size: 13px;
 }
 
 .today-action {

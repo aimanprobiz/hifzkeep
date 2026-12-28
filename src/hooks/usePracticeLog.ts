@@ -14,6 +14,8 @@ export interface LogPreset {
   dateKey?: string;
   /** Offers tapping verses on the current screen instead of choosing a range. */
   onPickVerses?: () => void;
+  /** Called after logging, with what was logged. */
+  onLogged?: (verseKeys: string[]) => void;
 }
 
 export interface PracticeLog {

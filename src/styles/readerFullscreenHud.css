@@ -133,22 +133,47 @@
   font-weight: 700;
 }
 
-.reader-page-number {
+.reader-tools {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 6px env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--reader-hairline);
+  background: var(--reader-bar);
+}
+
+.reader-tools button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  flex-shrink: 0;
-  width: 100%;
-  min-height: calc(30px + env(safe-area-inset-bottom, 0px));
-  padding: 2px 14px calc(6px + env(safe-area-inset-bottom, 0px));
+  gap: 7px;
+  min-height: 48px;
+  padding: 0 8px;
   border: 0;
   background: transparent;
-  color: var(--reader-muted);
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  color: var(--reader-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
+  touch-action: manipulation;
+}
+
+.reader-tools .reader-tools-page {
+  gap: 4px;
+  min-width: 72px;
+  font-size: 16px;
+  color: var(--reader-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small phones need the height for the text */
+@media (max-height: 700px) {
+  .reader-tools button {
+    min-height: 40px;
+  }
 }
 
 .reader-log-bar {
@@ -183,18 +208,29 @@
 
 .reader-menu-top {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
   align-items: center;
   gap: 8px;
   margin-bottom: -8px;
 }
 
 .reader-menu-top .btn {
-  justify-self: start;
+  justify-self: end;
 }
 
-.reader-menu-top .btn:last-child {
-  justify-self: end;
+/* The icon itself lines up with the card below; the tap area is larger */
+.reader-menu-bookmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-inline-start: -12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-primary);
+  cursor: pointer;
 }
 
 .reader-menu-overview {
@@ -219,28 +255,6 @@
   color: var(--accent-primary);
   font-size: 14px;
   font-weight: 700;
-}
-
-/* One tap logs the page; the small part opens every option */
-.reader-log-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 52px;
-  gap: 2px;
-}
-
-.reader-log-split .btn:first-child {
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
-}
-
-.reader-log-split .btn:last-child {
-  padding-inline: 0;
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-}
-
-.reader-log-split .btn:disabled {
-  opacity: 0.65;
 }
 
 .reader-menu-heading {

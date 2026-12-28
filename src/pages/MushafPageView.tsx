@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Bookmark } from "lucide-react";
 import type { MadaniDataset } from "../types/quran";
 import type {
   AyatVisibilityMode,
@@ -26,6 +25,7 @@ import { readReaderOrigin } from "../hooks/useReaderOrigin";
 import { ReadingBar } from "../components/ReadingBar";
 import { ReaderBar } from "../components/ReaderBar";
 import { LogKindPicker } from "../components/LogKindPicker";
+import { ReaderTools } from "../components/ReaderTools";
 import { ReaderMenu } from "../components/ReaderMenu";
 import { MushafLinePage } from "../components/MushafLinePage";
 import { RecallBar } from "../components/RecallBar";
@@ -67,7 +67,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   const translatedKey = searchParams.get("tr");
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const { kind, kindLabel, loggedToday, isLoggedToday, newVerses, toggleVerse, logVerses, openLog, readingPage, setReadingPage } = usePracticeLog();
+  const { kindLabel, loggedToday, loggedTodayAnyKind, isLoggedToday, newVerses, toggleVerse, logVerses, openLog, readingPage, setReadingPage } = usePracticeLog();
 
   const parsedPage = Math.min(604, Math.max(1, Number(pageNumber) || 1));
   const pageData = dataset.pages[parsedPage - 1] ?? dataset.pages[0];
@@ -311,7 +311,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
     >
       <ReaderBar
         title={pageSurahLabel}
-        subtitle={`Juz' ${pageData.juzNumbers.join(", ")} · ${pageAggregate.completionPercent}% memorized`}
+        subtitle={`Juz' ${pageData.juzNumbers.join(", ")} · ${pageAggregate.completionPercent}% memorised`}
         pageNumber={pageData.pageNumber}
         menuOpen={menuOpen}
         isSheetOpen={isSheetOpen}
@@ -402,20 +402,35 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
         <ReadingBar
           page={pageData}
           dailyTarget={readingTarget}
+          onRecall={isTranslated ? undefined : toggleRecall}
           onNext={() =>
             pageData.pageNumber < 604 ? goToPage(pageData.pageNumber + 1) : navigate("/dashboard")
           }
         />
       ) : (
-        <button
-          type="button"
-          className="reader-page-number"
-          onClick={() => setMenuOpen(true)}
-          aria-label={`Page ${pageData.pageNumber}, open page menu`}
-        >
-          {isBookmarked && <Bookmark size={13} fill="currentColor" aria-label="Reading bookmark" />}
-          {pageData.pageNumber}
-        </button>
+        <ReaderTools
+          pageNumber={pageData.pageNumber}
+          isBookmarked={isBookmarked}
+          isPageLogged={pageVerseKeys.every((key) => loggedTodayAnyKind.has(key))}
+          onRecall={isTranslated ? undefined : toggleRecall}
+          onOpenMenu={() => {
+            setTapped(null);
+            setMenuOpen(true);
+          }}
+          onLog={() => {
+            setTapped(null);
+            openLog({
+              scope: "page",
+              pageNumber: pageData.pageNumber,
+              onPickVerses: isTranslated ? undefined : toggleQuickLogMode,
+              onLogged: (verseKeys) => {
+                // Carry on after the last page that was logged, if this page is finished too
+                if (!pageVerseKeys.every((key) => verseKeys.includes(key))) return;
+                goToPage(dataset.verseToPage[verseKeys[verseKeys.length - 1]] + 1);
+              },
+            });
+          }}
+        />
       )}
 
       {menuOpen && !isSheetOpen && (
@@ -424,28 +439,13 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
           section={section}
           sectionAggregate={sectionAggregate}
           summary={`${pageAggregate.gradedCount} of ${pageVerseKeys.length} verses graded`}
-          quickLogMode={quickLogMode}
           verseCount={pageVerseKeys.length}
           gradedCount={pageAggregate.gradedCount}
           onClose={() => setMenuOpen(false)}
           onOpenOverview={() => navigate(section.overviewPath)}
           onJumpPage={goToPage}
-          onToggleQuickLog={toggleQuickLogMode}
-          isRecalling={isRecalling}
-          onToggleRecall={toggleRecall}
-          logKindLabel={kindLabel}
           isBookmarked={isBookmarked}
           onToggleBookmark={() => setReadingPage(isBookmarked ? null : pageData.pageNumber)}
-          isPageLogged={isPageLogged}
-          onLogPage={() => {
-            setMenuOpen(false);
-            logVerses(pageVerseKeys, kind, `Page ${pageData.pageNumber} logged as ${kindLabel}`);
-            goToPage(pageData.pageNumber + 1);
-          }}
-          onOpenLogOptions={() => {
-            setMenuOpen(false);
-            openLog({ scope: "page", pageNumber: pageData.pageNumber });
-          }}
           onApplyBulkStatus={handleBulkPick}
         />
       )}

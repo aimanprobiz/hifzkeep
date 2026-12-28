@@ -21,7 +21,7 @@ import {
   savePersistedState,
   type PersistedAppState,
 } from "./services/storageDb";
-import { TopNavHeader } from "./components/TopNavHeader";
+import { BottomNav } from "./components/BottomNav";
 import { TabPagerTrack, type TabPagerItem } from "./components/TabPagerTrack";
 import { SurahsPage } from "./pages/SurahsPage";
 import { SurahViewPage } from "./pages/SurahViewPage";
@@ -71,7 +71,7 @@ export const App: React.FC = () => {
     if (metaTheme) {
       metaTheme.setAttribute(
         "content",
-        appState.theme === "light" ? "#fffefa" : "#1b1a17"
+        appState.theme === "light" ? "#f7f4ec" : "#121210"
       );
     }
   }, [appState.theme]);
@@ -314,7 +314,6 @@ export const App: React.FC = () => {
       >
       <div className="app-shell">
         <ReaderOriginRecorder />
-        <TopNavHeader />
         <main className="app-main">
           {/* Screens drawn from an empty record could save over the real one, such as today's plan */}
           {hydrated && (
@@ -384,6 +383,7 @@ export const App: React.FC = () => {
           </Routes>
           )}
         </main>
+        <BottomNav />
       </div>
       </PracticeLogProvider>
       </MushafScriptContext>

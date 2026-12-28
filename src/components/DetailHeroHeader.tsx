@@ -1,5 +1,5 @@
 ﻿import React, { useState } from "react";
-import { ArrowLeft, BookOpen, CalendarCheck, Check, MoreVertical } from "lucide-react";
+import { ArrowLeft, BookOpen, CalendarPlus, Check, GraduationCap } from "lucide-react";
 import type { MasteryAggregate, MasteryLevel } from "../types/memorization";
 import { GradeSheet } from "./GradeSheet";
 import { SectionSummary } from "./SectionSummary";
@@ -48,40 +48,37 @@ export const DetailHeroHeader: React.FC<DetailHeroHeaderProps> = ({
 
         <span className="detail-hero-top-label">{topLabel}</span>
 
-        <button
-          type="button"
-          className="detail-hero-icon-btn"
-          onClick={() => setGradeOpen(true)}
-          aria-label={`Grade all of ${topLabel}`}
-          aria-haspopup="dialog"
-        >
-          <MoreVertical size={20} strokeWidth={2.2} />
-        </button>
+        <span />
       </div>
 
       <SectionSummary title={title} subtitle={subtitle} arabicLabel={arabicLabel} agg={agg} />
 
       <div className="detail-hero-actions">
+        <button type="button" className="btn btn-primary" onClick={onOpenPageView}>
+          <BookOpen size={18} aria-hidden="true" />
+          <span>Open Mushaf</span>
+        </button>
         <button
           type="button"
-          className={`detail-hero-pill-btn ${quickLogMode ? "is-active" : ""}`}
+          className={`btn ${quickLogMode ? "btn-primary" : ""}`}
           onClick={quickLogMode ? onStopPicking : onOpenLog}
         >
           {quickLogMode ? (
-            <Check size={17} strokeWidth={2.4} />
+            <Check size={17} strokeWidth={2.4} aria-hidden="true" />
           ) : (
-            <CalendarCheck size={17} strokeWidth={2} />
+            <CalendarPlus size={17} aria-hidden="true" />
           )}
           <span>{quickLogMode ? "Done" : "Log"}</span>
         </button>
-
         <button
           type="button"
-          className="detail-hero-pill-btn"
-          onClick={onOpenPageView}
+          className="btn"
+          onClick={() => setGradeOpen(true)}
+          aria-label={`Grade all of ${topLabel}`}
+          aria-haspopup="dialog"
         >
-          <BookOpen size={17} strokeWidth={2} />
-          <span>Open Mushaf</span>
+          <GraduationCap size={18} aria-hidden="true" />
+          <span>Grade all</span>
         </button>
       </div>
 

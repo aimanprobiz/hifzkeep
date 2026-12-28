@@ -187,14 +187,14 @@ export const LogSheet: React.FC<LogSheetProps> = ({
           {preset.onPickVerses && (
             <button
               type="button"
-              className="reader-menu-clear"
+              className="btn log-pick"
               onClick={() => {
                 onClose();
                 preset.onPickVerses?.();
               }}
             >
-              <MousePointerClick size={15} aria-hidden="true" />
-              <span>Or tap verses one by one</span>
+              <MousePointerClick size={17} aria-hidden="true" />
+              <span>Pick verses one by one</span>
             </button>
           )}
         </section>

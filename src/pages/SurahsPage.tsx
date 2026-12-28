@@ -6,7 +6,7 @@ import { computeMasteryAggregate } from "../domain/masteryRollup";
 import { getVerseJuz } from "../domain/juzPages";
 import { getSectionReaderPath, getSurahSection } from "../domain/quranSection";
 import { usePracticeLog } from "../hooks/usePracticeLog";
-import { QuranListSwitch } from "../components/QuranListSwitch";
+import { QuranListHeader } from "../components/QuranListHeader";
 import { ProgressListRow } from "../components/ProgressListRow";
 
 interface SurahsPageProps {
@@ -26,37 +26,42 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({ dataset, progressByVerse
     });
   }, [dataset.surahs, progressByVerse, newVerses]);
 
-  // The Juz' each surah starts in. One Juz' can begin inside a long surah, so a heading may cover two.
-  const startJuz = useMemo(
-    () => dataset.surahs.map((surah) => getVerseJuz(dataset, `${surah.number}:1`)),
-    [dataset]
-  );
-  const getJuzHeading = (index: number) => {
-    const from = startJuz[index];
-    if (startJuz[index - 1] === from) return null;
-    const next = startJuz.find((juz) => juz > from) ?? 31;
-    return next - from > 1 ? `Juz' ${from}–${next - 1}` : `Juz' ${from}`;
-  };
+  // Surahs under the Juz' they start in. One Juz' can begin inside a long surah, so a heading may cover two.
+  const groups = useMemo(() => {
+    const startJuz = dataset.surahs.map((surah) => getVerseJuz(dataset, `${surah.number}:1`));
+    const starts = [...new Set(startJuz)];
+    return starts.map((from, i) => {
+      const last = (starts[i + 1] ?? 31) - 1;
+      return {
+        heading: last > from ? `Juz' ${from}–${last}` : `Juz' ${from}`,
+        items: surahItems.filter((_, index) => startJuz[index] === from),
+      };
+    });
+  }, [dataset, surahItems]);
 
   return (
     <div className="progress-list">
-      <QuranListSwitch active="/surahs" />
-      {surahItems.map(({ surah, agg }, index) => {
-        const juzHeading = getJuzHeading(index);
-        return (
-          <React.Fragment key={surah.number}>
-            {juzHeading && <h2 className="juz-divider">{juzHeading}</h2>}
-            <ProgressListRow
-              number={surah.number}
-              title={surah.nameTransliterated}
-              meta={`${surah.verseCount} verses · Page ${surah.startPage}`}
-              arabicLabel={surah.nameArabic}
-              agg={agg}
-              onClick={() => navigate(getSectionReaderPath(getSurahSection(dataset, surah.number)))}
-            />
-          </React.Fragment>
-        );
-      })}
+      <QuranListHeader dataset={dataset} active="/surahs" />
+      {groups.map(({ heading, items }) => (
+        <section key={heading}>
+          <h2 className="juz-divider">{heading}</h2>
+          <div className="card list-group">
+            {items.map(({ surah, agg }) => (
+              <ProgressListRow
+                key={surah.number}
+                number={surah.number}
+                title={surah.nameTransliterated}
+                meta={`${surah.verseCount} verses · Page ${surah.startPage}`}
+                arabicLabel={surah.nameArabic}
+                agg={agg}
+                onClick={() =>
+                  navigate(getSectionReaderPath(getSurahSection(dataset, surah.number)))
+                }
+              />
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { Check, GraduationCap, Languages, Plus } from "lucide-react";
+import { CalendarCheck, CalendarPlus, GraduationCap, Languages } from "lucide-react";
 
 interface VerseBubbleProps {
   verseKey: string;
@@ -112,9 +112,9 @@ export const VerseBubble: React.FC<VerseBubbleProps> = ({
         aria-label={`Log ${verseKey} as ${logLabel}`}
       >
         {isLogged ? (
-          <Check size={16} strokeWidth={2.8} aria-hidden="true" />
+          <CalendarCheck size={17} aria-hidden="true" />
         ) : (
-          <Plus size={16} aria-hidden="true" />
+          <CalendarPlus size={17} aria-hidden="true" />
         )}
         <span>
           {isLogged ? "Logged" : "Log"} {logLabel}

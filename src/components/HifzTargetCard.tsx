@@ -125,7 +125,7 @@ export const HifzTargetCard: React.FC<HifzTargetCardProps> = ({
           items.length > 0 && (
             <button
               type="button"
-              className="plan-toggle"
+              className="btn plan-toggle"
               aria-expanded={isListOpen}
               onClick={() => setIsListOpen((open) => !open)}
             >

@@ -21,7 +21,7 @@ import { useTodayKey } from "../hooks/useTodayKey";
 import { usePracticeLog } from "../hooks/usePracticeLog";
 import { DetailHeroHeader } from "../components/DetailHeroHeader";
 import { BackToTopButton } from "../components/BackToTopButton";
-import { QuranListSwitch } from "../components/QuranListSwitch";
+import { QuranListHeader } from "../components/QuranListHeader";
 import { ProgressListRow } from "../components/ProgressListRow";
 import { PageSectionCard } from "../components/PageSectionCard";
 import { VerseStatusSheet } from "../components/VerseStatusSheet";
@@ -198,7 +198,8 @@ export const JuzPage: React.FC<JuzPageProps> = ({
 
   return (
     <div className="progress-list">
-      <QuranListSwitch active="/juz" />
+      <QuranListHeader dataset={dataset} active="/juz" />
+      <div className="card list-group">
       {juzCards.map(({ juz, agg }) => (
         <ProgressListRow
           key={juz.juzNumber}
@@ -209,6 +210,7 @@ export const JuzPage: React.FC<JuzPageProps> = ({
           onClick={() => navigate(getSectionReaderPath(getJuzSection(dataset, juz.juzNumber)))}
         />
       ))}
+      </div>
     </div>
   );
 };

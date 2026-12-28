@@ -41,9 +41,9 @@ interface VerseStatusSheetProps {
 const GRADE_TAP_GUARD_MS = 450;
 
 const LEVELS: { id: GradedMasteryLevel; label: string; hint: string; colorVar: string }[] = [
-  { id: "weak", label: "Weak", hint: "Struggled or missed recall", colorVar: "var(--mastery-weak)" },
-  { id: "shaky", label: "Shaky", hint: "Needed a pause or hint", colorVar: "var(--mastery-shaky)" },
-  { id: "solid", label: "Solid", hint: "Fluent, confident retention", colorVar: "var(--mastery-solid)" },
+  { id: "weak", label: "Weak", hint: "I got stuck or made mistakes", colorVar: "var(--mastery-weak)" },
+  { id: "shaky", label: "Shaky", hint: "I paused or needed a hint", colorVar: "var(--mastery-shaky)" },
+  { id: "solid", label: "Solid", hint: "I know it well", colorVar: "var(--mastery-solid)" },
 ];
 
 export const VerseStatusSheet: React.FC<VerseStatusSheetProps> = ({
@@ -185,7 +185,7 @@ export const VerseStatusSheet: React.FC<VerseStatusSheetProps> = ({
       className="sheet-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label={`Verse ${verseSlot.verseKey} memorization status`}
+      aria-label={`Verse ${verseSlot.verseKey} `}
       onClick={closeSheet}
     >
       <div
@@ -212,7 +212,7 @@ export const VerseStatusSheet: React.FC<VerseStatusSheetProps> = ({
           <button
             type="button"
             className="btn"
-            style={{ minHeight: "38px", padding: "6px 10px" }}
+            style={{ minWidth: "44px", padding: "6px 10px" }}
             disabled={!prevVerseKey}
             onClick={() => goToVerse(prevVerseKey)}
             aria-label={prevVerseKey ? `Previous verse ${prevVerseKey}` : "No previous verse"}
@@ -238,7 +238,7 @@ export const VerseStatusSheet: React.FC<VerseStatusSheetProps> = ({
             <button
               type="button"
               className="btn"
-              style={{ minHeight: "38px", padding: "6px 10px" }}
+              style={{ minWidth: "44px", padding: "6px 10px" }}
               disabled={!nextVerseKey}
               onClick={() => goToVerse(nextVerseKey)}
               aria-label={nextVerseKey ? `Next verse ${nextVerseKey}` : "No next verse"}
@@ -249,7 +249,7 @@ export const VerseStatusSheet: React.FC<VerseStatusSheetProps> = ({
             <button
               type="button"
               className="btn"
-              style={{ minHeight: "38px", padding: "6px 10px" }}
+              style={{ minWidth: "44px", padding: "6px 10px" }}
               onClick={closeSheet}
               aria-label="Close verse sheet"
             >
@@ -268,18 +268,18 @@ export const VerseStatusSheet: React.FC<VerseStatusSheetProps> = ({
             />
           )}
           <div className="row-between" style={{ gap: "10px" }}>
-            <span style={{ fontSize: "12px" }} className="muted">
+            <span style={{ fontSize: "14px" }} className="muted">
               {!isRevealed &&
-                (revisionPosition ? "Recite the rest, then check" : "Ayat hidden for recall check")}
+                (revisionPosition ? "Recite the rest, then check" : "Recite it first, then check")}
             </span>
             <button
               type="button"
               className={`btn ${isRevealed ? "" : "btn-primary"}`}
-              style={{ minHeight: "36px", padding: "6px 12px", fontSize: "12px" }}
+              style={{ padding: "6px 14px" }}
               onClick={() => setIsRevealed((revealed) => !revealed)}
             >
               {isRevealed ? <EyeOff size={14} /> : <Eye size={14} />}
-              <span>{isRevealed ? "Hide Ayat" : "Reveal Ayat"}</span>
+              <span>{isRevealed ? "Hide verse" : "Show verse"}</span>
             </button>
           </div>
         </div>
@@ -315,13 +315,13 @@ export const VerseStatusSheet: React.FC<VerseStatusSheetProps> = ({
 
         <label style={{ display: "block", marginBottom: "12px" }}>
           <span style={{ display: "block", fontSize: "12px", fontWeight: 600, marginBottom: "6px" }}>
-            Recall Note (Optional)
+            Note to yourself (optional)
           </span>
           <input
             type="text"
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="e.g., check transition into next verse..."
+            placeholder="Such as: I mix up the ending"
             style={{
               width: "100%",
               minHeight: "40px",
@@ -330,7 +330,7 @@ export const VerseStatusSheet: React.FC<VerseStatusSheetProps> = ({
               background: "var(--bg-surface-alt)",
               color: "var(--text-primary)",
               padding: "8px 12px",
-              fontSize: "13px",
+              fontSize: "16px",
             }}
           />
         </label>
@@ -339,7 +339,7 @@ export const VerseStatusSheet: React.FC<VerseStatusSheetProps> = ({
           <button
             type="button"
             className="btn"
-            style={{ fontSize: "12px" }}
+            style={{ fontSize: "13px" }}
             onClick={handleMarkUnmemorized}
           >
             <RotateCcw size={14} />
@@ -362,7 +362,7 @@ export const VerseStatusSheet: React.FC<VerseStatusSheetProps> = ({
             <button
               type="button"
               className="btn"
-              style={{ fontSize: "12px" }}
+              style={{ fontSize: "13px" }}
               aria-pressed={loggedToday.has(activeKey)}
               onClick={() => toggleVerse(activeKey)}
             >

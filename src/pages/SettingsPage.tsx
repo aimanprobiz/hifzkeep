@@ -1,9 +1,11 @@
 import React, { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
-import { Eye, EyeOff, Moon, Sun } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Moon, Sun } from "lucide-react";
 import type { AyatVisibilityMode, MushafScript } from "../types/memorization";
 import type { PersistedAppState } from "../services/storageDb";
 import { readLastBackup, saveBackup } from "../services/backupFile";
+import { useScrollToTopOnKey } from "../hooks/useScrollToTopOnKey";
 import { AboutCard } from "../components/AboutCard";
 import { BackupCard } from "../components/BackupCard";
 import { ClearDataCard } from "../components/ClearDataCard";
@@ -76,6 +78,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onClearData,
   onUndoClear,
 }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const cameFrom = (location.state as { from?: string } | null)?.from ?? "/surahs";
+  useScrollToTopOnKey("settings");
   const [lastBackup, setLastBackup] = useState(readLastBackup);
   const handleSaveBackup = async () => {
     const fileName = await saveBackup(state);
@@ -85,7 +91,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
   return (
     <div className="settings-page">
-      <h1>Settings</h1>
+      <div>
+        <button type="button" className="back-link" onClick={() => navigate(cameFrom)}>
+          <ArrowLeft size={17} aria-hidden="true" />
+          <span>Back</span>
+        </button>
+        <h1 className="page-title">Settings</h1>
+      </div>
       <ChoiceCard
         title="Appearance"
         value={state.theme}

@@ -66,7 +66,7 @@ export const PlanDoneBar: React.FC<PlanDoneBarProps> = ({ items, onFinish, onRec
             {kindLabel}: {item.title}
           </div>
           <div className="reader-plan-actions">
-            {item.kind === "revision" && onRecall && (
+            {onRecall && (
               <button type="button" className="btn" onClick={onRecall}>
                 <EyeOff size={17} aria-hidden="true" />
                 <span>From memory</span>

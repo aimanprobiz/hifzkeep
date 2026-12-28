@@ -39,7 +39,7 @@ export const SectionSummary: React.FC<SectionSummaryProps> = ({
               "--hero-ring-color": ringColor,
             } as React.CSSProperties
           }
-          aria-label={`${agg.completionPercent}% memorized`}
+          aria-label={`${agg.completionPercent}% memorised`}
         >
           <span
             className="detail-hero-ring-value"

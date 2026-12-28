@@ -8,6 +8,8 @@ export interface QuranSection {
   subtitle: string;
   arabicLabel: string;
   verseKeys: string[];
+  /** Names that screen, such as "Surah overview". */
+  overviewLabel: string;
   /** Its screen with all the verse boxes. */
   overviewPath: string;
   /** Tells the Mushaf which surah or Juz' it was opened from. */
@@ -26,6 +28,7 @@ export function getSurahSection(dataset: MadaniDataset, surahNumber: number): Qu
     subtitle: `${surah.revelationType} · ${verseKeys.length} verses · ${pages.size} ${pages.size === 1 ? "page" : "pages"}`,
     arabicLabel: surah.nameArabic,
     verseKeys,
+    overviewLabel: "Surah overview",
     overviewPath: `/surah/${surah.number}`,
     readerQuery: `surah=${surah.number}`,
     startPage: dataset.verseToPage[verseKeys[0]] ?? surah.startPage,
@@ -43,6 +46,7 @@ export function getJuzSection(dataset: MadaniDataset, juzNumber: number): QuranS
     subtitle: `${juz.surahRangeLabel} · Pages ${juz.startPage}–${juz.endPage}`,
     arabicLabel: `جزء ${juz.juzNumber}`,
     verseKeys: pages.flatMap((page) => page.verses.map((v) => v.verseKey)),
+    overviewLabel: "Juz' overview",
     overviewPath: `/juz?juz=${juz.juzNumber}`,
     readerQuery: `juz=${juz.juzNumber}`,
     startPage: juz.startPage,

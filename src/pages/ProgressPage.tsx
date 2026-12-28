@@ -17,6 +17,7 @@ import { ActivityCard } from "../components/ActivityCard";
 import { CollapsibleCard } from "../components/CollapsibleCard";
 import { MemorizationCalendar } from "../components/MemorizationCalendar";
 import { MemorizedCard } from "../components/MemorizedCard";
+import { PageHeader } from "../components/PageHeader";
 import { QuranMap } from "../components/QuranMap";
 import { VerseStatusSheet } from "../components/VerseStatusSheet";
 
@@ -64,7 +65,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
 
   return (
     <div className="progress-page">
-      <h1>Progress</h1>
+      <PageHeader title="Progress" />
 
       <MemorizedCard dataset={dataset} progressByVerse={progressByVerse} />
       <ActivityCard dataset={dataset} dailyLogsByDate={dailyLogsByDate} todayKey={todayKey} />

@@ -1,0 +1,143 @@
+/* Tabs at the bottom of the screen, which leave while scrolling down */
+.app-shell {
+  --nav-height: 64px;
+  position: relative;
+}
+
+[data-ui-variant="al-quran"] .app-main {
+  padding: 18px calc(14px + var(--camera-space))
+    calc(var(--nav-height) + 28px + env(safe-area-inset-bottom));
+}
+
+.page-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin: -4px -6px -4px 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: -8px;
+  padding: 0 8px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-primary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: 30;
+  width: 100%;
+  max-width: 760px;
+  padding: 0 calc(6px + var(--camera-space)) env(safe-area-inset-bottom);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: 0 -4px 18px rgba(60, 48, 20, 0.05);
+  transform: translateX(-50%);
+  /* Eases in both directions, and turns around smoothly if the scroll does */
+  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.bottom-nav.is-away:not(:has(:focus-visible)) {
+  transform: translate(-50%, 110%);
+}
+
+.bottom-nav-inner {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: var(--nav-height);
+}
+
+.nav-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.nav-tab-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  transition: background-color 160ms ease;
+}
+
+.nav-tab.is-active {
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+
+.nav-tab.is-active .nav-tab-icon {
+  background: var(--accent-soft);
+}
+
+/* Sideways there is little height, so the tabs are lower */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app-shell {
+    --nav-height: 50px;
+  }
+
+  .nav-tab {
+    flex-direction: row;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .nav-tab-icon {
+    width: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav,
+  .nav-tab-icon {
+    transition: none;
+  }
+}

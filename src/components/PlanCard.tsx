@@ -14,7 +14,7 @@ interface PlanCardProps {
   /** Leave out when there's nothing to count towards. */
   progress?: { percent: number; label: string };
   status?: string;
-  /** Shown opposite the status, such as a button that opens the page list. */
+  /** Shown beside the main button, such as a button that opens the page list. */
   aside?: React.ReactNode;
   action?: { label: string; onClick: () => void };
   /** Finished for today: shrinks to one row that can still be opened. */
@@ -67,32 +67,37 @@ export const PlanCard: React.FC<PlanCardProps> = ({
           <div className="plan-top-main">{heading}</div>
         )}
         {onEdit && (
-          <button type="button" className="plan-edit" onClick={onEdit} aria-label={editLabel}>
-            <Pencil size={17} aria-hidden="true" />
+          <button type="button" className="plan-edit" onClick={onEdit} aria-label={`Edit. ${editLabel}`}>
+            <Pencil size={14} aria-hidden="true" />
+            <span>Edit</span>
           </button>
         )}
       </div>
 
-      {progress && (
-        <ProgressBar
-          percent={progress.percent}
-          colorHex="var(--accent-primary)"
-          height={7}
-          ariaLabel={progress.label}
-        />
-      )}
-      {(status || aside) && (
+      {(progress || status) && (
         <div className="plan-status muted">
+          {progress && (
+            <ProgressBar
+              percent={progress.percent}
+              colorHex="var(--part)"
+              height={8}
+              ariaLabel={progress.label}
+            />
+          )}
           <span>{status}</span>
-          {aside}
         </div>
       )}
       {children}
-      {action && (
-        <button type="button" className="btn plan-action" onClick={action.onClick}>
-          <span>{action.label}</span>
-          <ArrowRight size={18} aria-hidden="true" />
-        </button>
+      {(action || aside) && (
+        <div className="plan-actions">
+          {action && (
+            <button type="button" className="btn plan-action" onClick={action.onClick}>
+              <span>{action.label}</span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          )}
+          {aside}
+        </div>
       )}
     </section>
   );

@@ -1,0 +1,47 @@
+/* Top of Today: only the date, on green */
+.today-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(140deg, var(--hero-from), var(--hero-to));
+  color: var(--hero-text);
+  box-shadow: var(--shadow-card);
+}
+
+/* Eight-pointed stars, as in Mushaf decoration */
+.today-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%23fff'%3E%3Cpath d='M18 18h28v28H18z'/%3E%3Cpath d='M18 18h28v28H18z' transform='rotate(45 32 32)'/%3E%3Cpath d='M32 0v12M32 52v12M0 32h12M52 32h12'/%3E%3C/svg%3E")
+    right top / 64px;
+  opacity: 0.09;
+  -webkit-mask-image: linear-gradient(to left, #000, transparent 75%);
+  mask-image: linear-gradient(to left, #000, transparent 75%);
+}
+
+.today-hero > * {
+  position: relative;
+}
+
+.today-hero > div > span {
+  font-size: 14px;
+}
+
+.today-hero h1 {
+  margin: 0;
+  color: inherit;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.today-hero .settings-button {
+  color: inherit;
+}

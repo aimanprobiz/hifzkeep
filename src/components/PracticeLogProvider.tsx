@@ -238,6 +238,7 @@ export const PracticeLogProvider: React.FC<PracticeLogProviderProps> = ({
               bookmarkAfter(verseKeys, kind)
             );
             setSheet(null);
+            preset.onLogged?.(verseKeys);
           }}
           onRemove={(verseKeys, dateKey, label) => {
             changeLog(`${label} removed`, dateKey, (logs) =>

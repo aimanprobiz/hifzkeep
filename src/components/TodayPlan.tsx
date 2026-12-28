@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { BookOpen, Check, Plus, Repeat2 } from "lucide-react";
+import { BookOpen, Repeat2 } from "lucide-react";
 import type { DailyLogEntry } from "../types/dailyLog";
 import type { DailyPlan, PlanSettings, RevisionItem, RevisionReason } from "../types/plan";
 import type { MadaniDataset } from "../types/quran";
@@ -53,7 +53,7 @@ export const TodayPlan: React.FC<TodayPlanProps> = ({
   children,
 }) => {
   const navigate = useNavigate();
-  const { isLoggedToday, readingPage, openLog } = usePracticeLog();
+  const { isLoggedToday, readingPage } = usePracticeLog();
   const [editing, setEditing] = useState<DailyAmount | null>(null);
   const [isListOpen, setIsListOpen] = useState(false);
 
@@ -75,10 +75,6 @@ export const TodayPlan: React.FC<TodayPlanProps> = ({
 
   const isReadingDone =
     settings.readingPages > 0 && progress.readingPages >= settings.readingPages - 0.01;
-  const isAllDone =
-    (isRevisionDone || isReadingDone) &&
-    (isRevisionDone || revision.length === 0) &&
-    (isReadingDone || settings.readingPages === 0);
 
   // Until there's a bookmark, offer the last page opened
   const lastPage = readLastPage();
@@ -118,13 +114,6 @@ export const TodayPlan: React.FC<TodayPlanProps> = ({
 
   return (
     <>
-      {isAllDone && (
-        <p className="plan-finished" role="status">
-          <Check size={17} strokeWidth={3} aria-hidden="true" /> You reached today&apos;s amounts,
-          well done!
-        </p>
-      )}
-
       <HifzTargetCard
         dataset={dataset}
         progressByVerse={progressByVerse}
@@ -164,7 +153,7 @@ export const TodayPlan: React.FC<TodayPlanProps> = ({
           aside={
             <button
               type="button"
-              className="plan-toggle"
+              className="btn plan-toggle"
               aria-expanded={isListOpen}
               onClick={() => setIsListOpen((open) => !open)}
             >
@@ -212,11 +201,6 @@ export const TodayPlan: React.FC<TodayPlanProps> = ({
       )}
 
       {children}
-
-      <button type="button" className="plan-log-other" onClick={() => openLog()}>
-        <Plus size={17} aria-hidden="true" />
-        <span>Log something else</span>
-      </button>
 
       {editing && (
         <AmountSheet

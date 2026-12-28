@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { CheckCircle2, Play } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Play } from "lucide-react";
 import type { MadaniDataset } from "../types/quran";
 import type {
   AyatVisibilityMode,
@@ -169,7 +169,11 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       onTouchEnd={swipeHandlers.onTouchEnd}
     >
       <div>
-        <h1 style={{ margin: 0, fontSize: "20px", fontWeight: 700 }}>Extra practice</h1>
+        <button type="button" className="back-link" onClick={() => navigate("/dashboard")}>
+          <ArrowLeft size={17} aria-hidden="true" />
+          <span>Today</span>
+        </button>
+        <h1 className="page-title">Extra practice</h1>
         <div style={{ fontSize: "13px" }} className="muted">
           Weak and shaky verses, one by one. Today&apos;s plan verses aren&apos;t repeated here.
         </div>

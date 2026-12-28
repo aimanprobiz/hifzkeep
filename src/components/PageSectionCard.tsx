@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { BookOpen, MoreVertical } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import type { PageVerseSlot, SurahPageBanner } from "../types/quran";
 import type { MasteryLevel, VerseProgressRecord } from "../types/memorization";
 import { computeMasteryAggregate } from "../domain/masteryRollup";
@@ -64,7 +64,7 @@ export const PageSectionCard: React.FC<PageSectionCardProps> = ({
           aria-label={`Log or grade page ${pageNumber}`}
           aria-haspopup="dialog"
         >
-          <MoreVertical size={20} aria-hidden="true" />
+          Log or grade
         </button>
       </div>
 

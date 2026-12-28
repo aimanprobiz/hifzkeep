@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
-import { Bookmark, Check, ChevronDown, ChevronRight, EyeOff, Minus, MousePointerClick, Plus, X } from "lucide-react";
+import { Bookmark, ChevronRight, Minus, Plus, X } from "lucide-react";
 import type { MasteryAggregate, MasteryLevel } from "../types/memorization";
 import type { QuranSection } from "../domain/quranSection";
 import { BulkGradeButtons } from "./BulkGradeButtons";
@@ -12,22 +12,13 @@ interface ReaderMenuProps {
   section: QuranSection;
   sectionAggregate: MasteryAggregate;
   summary: string;
-  quickLogMode: boolean;
   verseCount: number;
   gradedCount: number;
   onClose: () => void;
   onOpenOverview: () => void;
   onJumpPage: (targetPage: number) => void;
-  onToggleQuickLog: () => void;
-  isRecalling: boolean;
-  onToggleRecall: () => void;
-  /** What the last log was, such as "Reading". One tap logs the page as the same. */
-  logKindLabel: string;
   isBookmarked: boolean;
   onToggleBookmark: () => void;
-  isPageLogged: boolean;
-  onLogPage: () => void;
-  onOpenLogOptions: () => void;
   onApplyBulkStatus: (status: MasteryLevel) => void;
 }
 
@@ -36,21 +27,13 @@ export const ReaderMenu: React.FC<ReaderMenuProps> = ({
   section,
   sectionAggregate,
   summary,
-  quickLogMode,
   verseCount,
   gradedCount,
   onClose,
   onOpenOverview,
   onJumpPage,
-  onToggleQuickLog,
-  isRecalling,
-  onToggleRecall,
-  logKindLabel,
   isBookmarked,
   onToggleBookmark,
-  isPageLogged,
-  onLogPage,
-  onOpenLogOptions,
   onApplyBulkStatus,
 }) => {
   // While dragging, the slider shows a draft page; the reader moves on release
@@ -80,15 +63,21 @@ export const ReaderMenu: React.FC<ReaderMenuProps> = ({
         <div className="reader-menu-top">
           <button
             type="button"
-            className={`btn ${isBookmarked ? "is-on" : ""}`}
+            className="reader-menu-bookmark"
             aria-pressed={isBookmarked}
-            aria-label={`Reading bookmark on page ${pageNumber}`}
+            aria-label={`Bookmark page ${pageNumber}`}
             onClick={onToggleBookmark}
           >
-            <Bookmark size={17} fill={isBookmarked ? "currentColor" : "none"} aria-hidden="true" />
-            <span>{isBookmarked ? "Bookmarked" : "Bookmark"}</span>
+            <Bookmark
+              size={38}
+              strokeWidth={1.4}
+              fill={isBookmarked ? "currentColor" : "none"}
+              aria-hidden="true"
+            />
           </button>
-          <span className="detail-hero-top-label">{section.label}</span>
+          <span className="detail-hero-top-label">
+            {section.label} · Page {pageNumber}
+          </span>
           <button type="button" className="btn" onClick={onClose} aria-label="Close menu" autoFocus>
             <X size={18} aria-hidden="true" />
           </button>
@@ -98,7 +87,7 @@ export const ReaderMenu: React.FC<ReaderMenuProps> = ({
           type="button"
           className="reader-menu-overview"
           onClick={onOpenOverview}
-          aria-label={`${section.title}, ${sectionAggregate.completionPercent}% memorized. See all verses`}
+          aria-label={`${section.title}, ${sectionAggregate.completionPercent}% memorised. ${section.overviewLabel}`}
         >
           <SectionSummary
             titleAs="span"
@@ -108,20 +97,8 @@ export const ReaderMenu: React.FC<ReaderMenuProps> = ({
             agg={sectionAggregate}
           />
           <span className="reader-menu-overview-more">
-            See all verses <ChevronRight size={16} aria-hidden="true" />
+            {section.overviewLabel} <ChevronRight size={16} aria-hidden="true" />
           </span>
-        </button>
-
-        <button
-          type="button"
-          className={`btn ${isRecalling ? "is-on" : ""}`}
-          onClick={() => {
-            onToggleRecall();
-            onClose();
-          }}
-        >
-          <EyeOff size={18} aria-hidden="true" />
-          <span>{isRecalling ? "Stop revising from memory" : "Revise from memory"}</span>
         </button>
 
         <section>
@@ -145,43 +122,7 @@ export const ReaderMenu: React.FC<ReaderMenuProps> = ({
         </section>
 
         <section>
-          <div className="reader-log-split">
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={isPageLogged}
-              onClick={onLogPage}
-            >
-              <Check size={18} strokeWidth={2.6} aria-hidden="true" />
-              <span>
-                {isPageLogged ? "Logged" : "Log page"} as {logKindLabel}
-              </span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={onOpenLogOptions}
-              aria-label="More log options"
-              aria-haspopup="dialog"
-            >
-              <ChevronDown size={20} aria-hidden="true" />
-            </button>
-          </div>
-          <button
-            type="button"
-            className="reader-menu-clear"
-            onClick={() => {
-              onToggleQuickLog();
-              onClose();
-            }}
-          >
-            <MousePointerClick size={15} aria-hidden="true" />
-            <span>{quickLogMode ? "Stop picking verses" : "Pick verses one by one"}</span>
-          </button>
-        </section>
-
-        <section>
-          <h2 className="reader-menu-heading">Page {shownPage}</h2>
+          <h2 className="reader-menu-heading">Go to page {shownPage}</h2>
           <div className="reader-menu-jump">
             <button
               type="button"
