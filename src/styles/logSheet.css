@@ -41,11 +41,55 @@
   margin-top: 8px;
 }
 
-.btn.log-pick {
+/* The quickest way to log, so it comes first in the sheet */
+.log-pick {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
   width: 100%;
-  margin-top: 8px;
-  border-color: var(--border-strong);
-  background: transparent;
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 35%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-surface));
+  color: var(--text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.log-pick:active {
+  background: color-mix(in srgb, var(--accent-primary) 18%, var(--bg-surface));
+}
+
+.log-pick:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.log-pick svg {
+  flex-shrink: 0;
+  color: var(--accent-primary);
+}
+
+.log-pick-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.log-pick-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.log-pick-hint {
+  color: var(--text-secondary);
+  font-size: 13px;
 }
 
 .log-range {

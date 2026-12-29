@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { MousePointerClick, X } from "lucide-react";
+import { ChevronRight, MousePointerClick, X } from "lucide-react";
 import type { MadaniDataset } from "../types/quran";
 import {
   getVersesOfKind,
@@ -38,7 +38,7 @@ export const LogSheet: React.FC<LogSheetProps> = ({
   onLog,
   onRemove,
 }) => {
-  const { kind } = usePracticeLog();
+  const { kind, kindLabel } = usePracticeLog();
   const [scope, setScope] = useState<LogScope>(preset.scope ?? "surah");
   const [surahNumber, setSurahNumber] = useState(
     () =>
@@ -133,6 +133,24 @@ export const LogSheet: React.FC<LogSheetProps> = ({
           </button>
         </div>
 
+        {preset.onPickVerses && (
+          <button
+            type="button"
+            className="log-pick"
+            onClick={() => {
+              onClose();
+              preset.onPickVerses?.();
+            }}
+          >
+            <MousePointerClick size={22} aria-hidden="true" />
+            <span className="log-pick-text">
+              <span className="log-pick-title">Pick verses one by one</span>
+              <span className="log-pick-hint">Tap each one to log as {kindLabel}</span>
+            </span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        )}
+
         <section>
           <h2 className="reader-menu-label">What did you do?</h2>
           <LogKindPicker />
@@ -183,19 +201,6 @@ export const LogSheet: React.FC<LogSheetProps> = ({
                 </option>
               ))}
             </select>
-          )}
-          {preset.onPickVerses && (
-            <button
-              type="button"
-              className="btn log-pick"
-              onClick={() => {
-                onClose();
-                preset.onPickVerses?.();
-              }}
-            >
-              <MousePointerClick size={17} aria-hidden="true" />
-              <span>Pick verses one by one</span>
-            </button>
           )}
         </section>
 
