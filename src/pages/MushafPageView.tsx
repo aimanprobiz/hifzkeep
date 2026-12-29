@@ -92,7 +92,6 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
 
   // Sideways, the page scrolls, so each new page has to start from its first line
   const readerRef = useRef<HTMLDivElement>(null);
-  const floatingTools = useFloatingTools(readerRef);
   useLayoutEffect(() => {
     readerRef.current?.scrollTo(0, 0);
   }, [pageData.pageNumber, isTranslated]);
@@ -147,6 +146,19 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
         : [],
     [dataset, isFromPlan, pageData.pageNumber, plan, todayKey]
   );
+
+  // In the same order as the bars at the end of this component
+  const barKind =
+    isRecalling && !isTranslated && !(isAllShown && planItems.length > 0)
+      ? "recall"
+      : quickLogMode && !isTranslated
+        ? "picking"
+        : planItems.length > 0
+          ? "plan"
+          : searchParams.get("read") === "1"
+            ? "reading"
+            : "tools";
+  const floatingTools = useFloatingTools(readerRef, barKind);
 
   const activeVerseKey = searchParams.get("verse");
   const translatedSlot = findVerseSlotAcrossDataset(dataset, translatedKey);
@@ -462,7 +474,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
         </div>
       )}
 
-      {isRecalling && !isTranslated && !(isAllShown && planItems.length > 0) ? (
+      {barKind === "recall" ? (
         <RecallBar
           shownCount={recall.shownCount}
           verseCount={pageVerseKeys.length}
@@ -483,7 +495,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
           onNextPage={() => goToPage(pageData.pageNumber + 1)}
           onClose={toggleRecall}
         />
-      ) : quickLogMode && !isTranslated ? (
+      ) : barKind === "picking" ? (
         <div className="reader-log-bar is-picking" data-no-page-swipe="true">
           <div
             className="verse-actions"
@@ -504,14 +516,14 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                 : "Done"}
           </button>
         </div>
-      ) : planItems.length > 0 ? (
+      ) : barKind === "plan" ? (
         <PlanDoneBar
           key={pageData.pageNumber}
           items={planItems}
           onFinish={() => navigate("/dashboard")}
           onRecall={isRecalling ? undefined : toggleRecall}
         />
-      ) : searchParams.get("read") === "1" ? (
+      ) : barKind === "reading" ? (
         <ReadingBar
           page={pageData}
           dailyTarget={readingTarget}

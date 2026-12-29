@@ -17,10 +17,15 @@ const BAR = ".reader-tools, .reader-plan-bar, .reader-log-bar";
 type FloatingTools = "floating" | "leaving" | "away";
 
 /**
- * Sideways, the buttons are at the end of the page. Turning the phone brings them over the
- * bottom of the screen for a moment, and using them keeps them there for as long again.
+ * Sideways, the buttons are at the end of the page. Turning the phone, opening the Mushaf when
+ * it is already sideways, or getting different buttons brings them over the bottom of the screen
+ * for a moment. Using them keeps them there for as long again.
  */
-export function useFloatingTools(readerRef: RefObject<HTMLElement | null>): FloatingTools {
+export function useFloatingTools(
+  readerRef: RefObject<HTMLElement | null>,
+  /** Which buttons the page has now. */
+  barKind: string
+): FloatingTools {
   const [state, setState] = useState<FloatingTools>("away");
 
   useEffect(() => {
@@ -63,6 +68,7 @@ export function useFloatingTools(readerRef: RefObject<HTMLElement | null>): Floa
       if (isFloating && e.target instanceof Element && e.target.closest(BAR)) float();
     };
 
+    if (sideways.matches) float();
     sideways.addEventListener("change", onTurn);
     reader?.addEventListener("pointerdown", onPress);
     return () => {
@@ -70,7 +76,7 @@ export function useFloatingTools(readerRef: RefObject<HTMLElement | null>): Floa
       reader?.removeEventListener("pointerdown", onPress);
       window.clearTimeout(timer);
     };
-  }, [readerRef]);
+  }, [readerRef, barKind]);
 
   return state;
 }
