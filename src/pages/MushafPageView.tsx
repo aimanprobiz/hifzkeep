@@ -34,8 +34,14 @@ import { VerseBubble } from "../components/VerseBubble";
 import { PageTranslation } from "../components/PageTranslation";
 import { TranslationSheet } from "../components/TranslationSheet";
 import { useRecall } from "../hooks/useRecall";
+import { useRecallDrag } from "../hooks/useRecallDrag";
+import { getWordsUpTo, WHOLE_VERSE } from "../domain/recallWords";
 import { VerseStatusSheet } from "../components/VerseStatusSheet";
 import { VERSE_SHEET_STATE } from "../domain/verseNavigation";
+
+// Two taps this close together, in time and place, are a double tap
+const DOUBLE_TAP_MS = 300;
+const DOUBLE_TAP_PX = 28;
 
 interface MushafPageViewProps {
   dataset: MadaniDataset;
@@ -177,6 +183,14 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
     onSwipeRight: () => goToPage(pageData.pageNumber + 1),
   });
 
+  const recallDrag = useRecallDrag({
+    isOn: isRecalling && !isTranslated && !isSheetOpen && !menuOpen,
+    verseKeys: pageVerseKeys,
+    shown: recall.words,
+    onChange: recall.setWords,
+    onStart: pageSwipeHandlers.onTouchCancel,
+  });
+
   /** Picking verses and revising from memory both change what a tap does, so only one can be on. */
   const toggleMode = (mode: "log" | "recall", isOn: boolean) => {
     setTapped(null);
@@ -226,7 +240,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   };
 
   const showVerse = (verseKey: string) => {
-    recall.show(verseKey);
+    recall.show({ [verseKey]: WHOLE_VERSE });
     scrollToParts([
       ...(readerRef.current?.querySelectorAll(`[data-verse-key="${verseKey}"]`) ?? []),
     ]);
@@ -238,22 +252,48 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
         `[data-verse-key="${recall.nextKey}"][data-word-index]`
       ) ?? []),
     ];
-    if (words.length === 0) return;
-    recall.giveHint(Number(words[words.length - 1].dataset.wordIndex) + 1);
-    scrollToParts(
-      words.filter((word) => Number(word.dataset.wordIndex) === recall.hintedWords)
-    );
+    if (!readerRef.current || !recall.nextKey || words.length === 0) return;
+    const wordIndex = recall.nextKeyWords;
+    recall.show(getWordsUpTo(readerRef.current, recall.nextKey, wordIndex));
+    scrollToParts(words.filter((word) => Number(word.dataset.wordIndex) === wordIndex));
+  };
+
+  const pressRef = useRef({ x: 0, y: 0 });
+  const lastTapRef = useRef<{ verseKey: string; at: number; x: number; y: number } | null>(null);
+  const hideTimerRef = useRef<number | undefined>(undefined);
+
+  /**
+   * Revising from memory, a tap shows the verse up to that word, and a double tap shows all of
+   * it. A tap on what already shows hides the verse, once it's clear that no second tap follows.
+   */
+  const handleRecallTap = (verseKey: string, wordIndex?: number) => {
+    const { x, y } = pressRef.current;
+    const at = performance.now();
+    const last = lastTapRef.current;
+    if (last?.verseKey === verseKey) window.clearTimeout(hideTimerRef.current);
+    if (
+      last?.verseKey === verseKey &&
+      at - last.at < DOUBLE_TAP_MS &&
+      Math.hypot(x - last.x, y - last.y) < DOUBLE_TAP_PX
+    ) {
+      lastTapRef.current = null;
+      showVerse(verseKey);
+      return;
+    }
+    lastTapRef.current = { verseKey, at, x, y };
+    if (!recall.isWordHidden(verseKey, wordIndex)) {
+      hideTimerRef.current = window.setTimeout(() => recall.hide(verseKey), DOUBLE_TAP_MS);
+    } else if (wordIndex === undefined || !readerRef.current) {
+      showVerse(verseKey);
+    } else {
+      recall.show(getWordsUpTo(readerRef.current, verseKey, wordIndex));
+    }
   };
 
   /** Revising from memory, a tap only shows or hides. Otherwise it opens the verse's buttons. */
   const handleTapVerse = (verseKey: string, wordIndex?: number) => {
-    if (!isRecalling) {
-      setTapped(verseKey === tappedKey ? null : { pageNumber: pageData.pageNumber, verseKey });
-    } else if (recall.isWordHidden(verseKey, wordIndex)) {
-      showVerse(verseKey);
-    } else {
-      recall.hide(verseKey);
-    }
+    if (isRecalling) handleRecallTap(verseKey, wordIndex);
+    else setTapped(verseKey === tappedKey ? null : { pageNumber: pageData.pageNumber, verseKey });
   };
 
   const handleOpenVerse = (verseKey: string) => {
@@ -314,6 +354,11 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
           e.target.closest(".mushaf-word-btn, .mushaf-ayah-end, .verse-bubble");
         if (!isOnVerse) setTapped(null);
       }}
+      {...recallDrag}
+      onPointerDown={(e) => {
+        pressRef.current = { x: e.clientX, y: e.clientY };
+        recallDrag.onPointerDown(e);
+      }}
       onTouchStart={(e) => {
         swipeBackHandlers.onTouchStart(e);
         pageSwipeHandlers.onTouchStart(e);
@@ -344,7 +389,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
           onSelectVerse={handleOpenTranslation}
         />
       ) : (
-        <div className="reader-canvas">
+        <div className={`reader-canvas ${isRecalling ? "is-recalling" : ""}`}>
           <MushafLinePage
             pageNumber={pageData.pageNumber}
             juzNumbers={pageData.juzNumbers}
@@ -373,6 +418,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
 
       {isRecalling && !isTranslated && !(isAllShown && planItems.length > 0) ? (
         <RecallBar
+          pageNumber={pageData.pageNumber}
           shownCount={recall.shownCount}
           verseCount={pageVerseKeys.length}
           isLogged={pageVerseKeys.every((key) => isLoggedToday(key, "revision"))}

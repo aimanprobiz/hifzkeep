@@ -1,55 +1,42 @@
 import { useCallback, useState } from "react";
+import { addShownWords, WHOLE_VERSE, type ShownWords } from "../domain/recallWords";
 
 interface RecallProgress {
   pageNumber: number;
-  shown: string[];
-  /** Opening words given away of the next hidden verse. */
-  hint: { verseKey: string; words: number } | null;
+  words: ShownWords;
 }
 
-/** Which verses of a page are showing while it's recited from memory. Every page starts hidden. */
+const NOTHING_SHOWN: ShownWords = {};
+
+/** How much of a page is showing while it's recited from memory. Every page starts hidden. */
 export function useRecall(isOn: boolean, pageNumber: number, verseKeys: string[]) {
   const [saved, setSaved] = useState<RecallProgress | null>(null);
   const hideAll = useCallback(() => setSaved(null), []);
-  const empty: RecallProgress = { pageNumber, shown: [], hint: null };
-  const progress = isOn && saved?.pageNumber === pageNumber ? saved : empty;
-  const nextKey = verseKeys.find((key) => !progress.shown.includes(key)) ?? null;
+  const words = isOn && saved?.pageNumber === pageNumber ? saved.words : NOTHING_SHOWN;
+  const isWhole = (verseKey: string) => words[verseKey] === WHOLE_VERSE;
+  const nextKey = verseKeys.find((key) => !isWhole(key)) ?? null;
 
   return {
+    words,
     nextKey,
-    shownCount: progress.shown.length,
-    /** Whether one word is hidden. Verse numbers and signs have no index, and go by the whole verse. */
-    isWordHidden: (verseKey: string, wordIndex: number | undefined) =>
-      isOn &&
-      !progress.shown.includes(verseKey) &&
-      !(
-        progress.hint?.verseKey === verseKey &&
-        wordIndex !== undefined &&
-        wordIndex < progress.hint.words
-      ),
-    show: (verseKey: string) =>
-      setSaved({
-        ...progress,
-        shown: [...progress.shown.filter((key) => key !== verseKey), verseKey],
-      }),
-    hide: (verseKey: string) =>
-      setSaved({
-        ...progress,
-        shown: progress.shown.filter((key) => key !== verseKey),
-        hint: progress.hint?.verseKey === verseKey ? null : progress.hint,
-      }),
-    /** Shows one more word of the next verse. Its last word completes it. */
-    giveHint: (wordCount: number) => {
-      if (!nextKey) return;
-      const words = (progress.hint?.verseKey === nextKey ? progress.hint.words : 0) + 1;
-      setSaved(
-        words < wordCount
-          ? { ...progress, hint: { verseKey: nextKey, words } }
-          : { ...progress, shown: [...progress.shown, nextKey], hint: null }
-      );
-    },
+    shownCount: verseKeys.filter(isWhole).length,
     /** How many opening words of the next verse are showing. */
-    hintedWords: progress.hint?.verseKey === nextKey ? progress.hint.words : 0,
+    nextKeyWords: nextKey ? (words[nextKey] ?? 0) : 0,
+    /** Whether one word is hidden. Without an index, asks about the whole verse. */
+    isWordHidden: (verseKey: string, wordIndex: number | undefined) =>
+      isOn && (words[verseKey] ?? 0) <= (wordIndex ?? Number.MAX_SAFE_INTEGER),
+    setWords: (next: ShownWords) => setSaved({ pageNumber, words: next }),
+    show: (added: ShownWords) =>
+      setSaved((prev) => ({
+        pageNumber,
+        words: addShownWords(prev?.pageNumber === pageNumber ? prev.words : {}, added),
+      })),
+    hide: (verseKey: string) =>
+      setSaved((prev) =>
+        prev?.pageNumber === pageNumber
+          ? { pageNumber, words: { ...prev.words, [verseKey]: 0 } }
+          : prev
+      ),
     hideAll,
   };
 }

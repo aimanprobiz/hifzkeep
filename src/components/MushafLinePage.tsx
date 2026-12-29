@@ -21,7 +21,7 @@ interface MushafLinePageProps {
   onToggleQuickLog?: (verseKey: string) => void;
   onOpenOverview: () => void;
   selectedVerseKey?: string | null;
-  /** While revising from memory: whether a word is blank. Without an index, asks about its signs. */
+  /** While revising from memory: whether a word is blank. */
   isWordHidden?: (verseKey: string, wordIndex: number | undefined) => boolean;
 }
 
@@ -75,17 +75,21 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
   const script = useMushafScript();
   const { rows, showsPrint, printFailed, isLoading, retry } = useMushafPage(pageNumber);
 
-  /** Each word's place in its verse, for showing the first few. */
+  /** Each word's place in its verse, for showing the first few. A sign goes with its word. */
   const wordIndexes = useMemo(() => {
     const indexes = new Map<number, number>();
     const counts = new Map<string, number>();
     for (const row of rows ?? []) {
       if (row.type !== "words") continue;
       for (const { id, verseKey, charTypeName } of row.words) {
-        if (charTypeName !== "word") continue;
-        const index = counts.get(verseKey) ?? 0;
-        indexes.set(id, index);
-        counts.set(verseKey, index + 1);
+        if (charTypeName === "end") continue;
+        const count = counts.get(verseKey) ?? 0;
+        if (charTypeName === "sign") {
+          indexes.set(id, Math.max(0, count - 1));
+          continue;
+        }
+        indexes.set(id, count);
+        counts.set(verseKey, count + 1);
       }
     }
     return indexes;
