@@ -25,11 +25,11 @@ import { usePracticeLog } from "../hooks/usePracticeLog";
 import { readReaderOrigin } from "../hooks/useReaderOrigin";
 import { ReadingBar } from "../components/ReadingBar";
 import { ReaderBar } from "../components/ReaderBar";
-import { LogKindPicker } from "../components/LogKindPicker";
 import { ReaderTools } from "../components/ReaderTools";
 import { ReaderMenu } from "../components/ReaderMenu";
 import { MushafLinePage } from "../components/MushafLinePage";
 import { RecallBar } from "../components/RecallBar";
+import { VerseActions } from "../components/VerseActions";
 import { VerseBubble } from "../components/VerseBubble";
 import { PageTranslation } from "../components/PageTranslation";
 import { TranslationSheet } from "../components/TranslationSheet";
@@ -318,11 +318,23 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   /** Revising from memory, a tap only shows or hides. Otherwise it opens the verse's buttons. */
   const handleTapVerse = (verseKey: string, wordIndex?: number) => {
     if (isRecalling) handleRecallTap(verseKey, wordIndex);
+    else if (quickLogMode) setTapped({ pageNumber: pageData.pageNumber, verseKey });
     else setTapped(verseKey === tappedKey ? null : { pageNumber: pageData.pageNumber, verseKey });
   };
 
+  /**
+   * While picking, a tap logs the verse and chooses it for the buttons below. A verse that is
+   * logged already is only chosen, so it can be graded. A second tap takes its log away.
+   */
+  const handlePickVerse = (verseKey: string) => {
+    const isLogged = loggedToday.has(verseKey);
+    const isRemoving = isLogged && verseKey === tappedKey;
+    if (!isLogged || isRemoving) toggleVerse(verseKey);
+    setTapped(isRemoving ? null : { pageNumber: pageData.pageNumber, verseKey });
+  };
+
   const handleOpenVerse = (verseKey: string) => {
-    setTapped(null);
+    if (!quickLogMode) setTapped(null);
     const next = new URLSearchParams(searchParams);
     next.set("verse", verseKey);
     setSearchParams(next, { state: VERSE_SHEET_STATE });
@@ -337,7 +349,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   };
 
   const handleOpenTranslation = (verseKey: string) => {
-    setTapped(null);
+    if (!quickLogMode) setTapped(null);
     const next = new URLSearchParams(searchParams);
     next.set("tr", verseKey);
     setSearchParams(next, { state: VERSE_SHEET_STATE });
@@ -369,6 +381,14 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
     onApplyBulkStatus(pageVerseKeys, status);
   };
 
+  const verseActions = {
+    logLabel: kindLabel,
+    isLogged: tappedKey !== null && loggedToday.has(tappedKey),
+    onGrade: () => tappedKey && handleOpenVerse(tappedKey),
+    onToggleLog: () => tappedKey && toggleVerse(tappedKey),
+    onTranslate: () => tappedKey && handleOpenTranslation(tappedKey),
+  };
+
   return (
     <div
       ref={readerRef}
@@ -377,7 +397,8 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
         const isOnVerse =
           e.target instanceof Element &&
           e.target.closest(".mushaf-word-btn, .mushaf-ayah-end, .verse-bubble");
-        if (!isOnVerse) setTapped(null);
+        // While picking, the buttons under the page still need the verse
+        if (!isOnVerse && !quickLogMode) setTapped(null);
       }}
       {...recallDrag}
       onPointerDown={(e) => {
@@ -426,18 +447,14 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
             onSelectVerse={handleTapVerse}
             selectedVerseKey={tappedKey ?? activeVerseKey ?? translatedKey}
             isWordHidden={isRecalling ? recall.isWordHidden : undefined}
-            onToggleQuickLog={quickLogMode ? (verseKey) => toggleVerse(verseKey) : undefined}
+            onToggleQuickLog={quickLogMode ? handlePickVerse : undefined}
             onOpenOverview={() => navigate(section.overviewPath)}
           />
-          {tappedKey && (
+          {tappedKey && !quickLogMode && (
             <VerseBubble
               key={tappedKey}
               verseKey={tappedKey}
-              logLabel={kindLabel}
-              isLogged={loggedToday.has(tappedKey)}
-              onGrade={() => handleOpenVerse(tappedKey)}
-              onToggleLog={() => toggleVerse(tappedKey)}
-              onTranslate={() => handleOpenTranslation(tappedKey)}
+              {...verseActions}
             />
           )}
         </div>
@@ -466,14 +483,20 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
         />
       ) : quickLogMode && !isTranslated ? (
         <div className="reader-log-bar is-picking" data-no-page-swipe="true">
-          <LogKindPicker compact />
+          <div
+            className="verse-actions"
+            role="group"
+            aria-label={tappedKey ? `Verse ${tappedKey}` : "Tap a verse first"}
+          >
+            <VerseActions verseKey={tappedKey} {...verseActions} />
+          </div>
           <button
             type="button"
             className="btn btn-primary"
             onClick={doneOpensNextPage ? () => goToPage(pageData.pageNumber + 1) : toggleQuickLogMode}
           >
             {doneOpensNextPage
-              ? "Done, next page"
+              ? "Next page"
               : loggedOnPage > 0
                 ? `Done (${loggedOnPage})`
                 : "Done"}

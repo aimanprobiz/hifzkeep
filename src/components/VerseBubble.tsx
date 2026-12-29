@@ -1,13 +1,8 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { CalendarCheck, CalendarPlus, GraduationCap, Languages } from "lucide-react";
+import { VerseActions, type VerseActionsProps } from "./VerseActions";
 
-interface VerseBubbleProps {
+interface VerseBubbleProps extends VerseActionsProps {
   verseKey: string;
-  logLabel: string;
-  isLogged: boolean;
-  onGrade: () => void;
-  onToggleLog: () => void;
-  onTranslate: () => void;
 }
 
 /** Space between the bubble and the verse, and between it and the screen's edges. */
@@ -18,14 +13,7 @@ const EDGE_PX = 8;
  * Buttons that float beside a tapped verse, so that a tap never covers the page by itself.
  * Goes inside the scrolling page, next to the lines, so it moves along with the verse.
  */
-export const VerseBubble: React.FC<VerseBubbleProps> = ({
-  verseKey,
-  logLabel,
-  isLogged,
-  onGrade,
-  onToggleLog,
-  onTranslate,
-}) => {
+export const VerseBubble: React.FC<VerseBubbleProps> = ({ verseKey, ...actions }) => {
   const ref = useRef<HTMLDivElement | null>(null);
   const [place, setPlace] = useState<{
     left: number;
@@ -101,29 +89,7 @@ export const VerseBubble: React.FC<VerseBubbleProps> = ({
       aria-label={`Verse ${verseKey}`}
       data-no-page-swipe="true"
     >
-      <button type="button" onClick={onGrade} aria-haspopup="dialog">
-        <GraduationCap size={18} aria-hidden="true" />
-        <span>Grade</span>
-      </button>
-      <button
-        type="button"
-        onClick={onToggleLog}
-        aria-pressed={isLogged}
-        aria-label={`Log ${verseKey} as ${logLabel}`}
-      >
-        {isLogged ? (
-          <CalendarCheck size={17} aria-hidden="true" />
-        ) : (
-          <CalendarPlus size={17} aria-hidden="true" />
-        )}
-        <span>
-          {isLogged ? "Logged" : "Log"} {logLabel}
-        </span>
-      </button>
-      <button type="button" onClick={onTranslate} aria-haspopup="dialog">
-        <Languages size={17} aria-hidden="true" />
-        <span>Translation</span>
-      </button>
+      <VerseActions verseKey={verseKey} {...actions} />
     </div>
   );
 };

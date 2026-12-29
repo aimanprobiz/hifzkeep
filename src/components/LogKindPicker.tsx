@@ -2,14 +2,10 @@ import React from "react";
 import { LOG_KINDS } from "../domain/practiceLog";
 import { usePracticeLog } from "../hooks/usePracticeLog";
 
-export const LogKindPicker: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
+export const LogKindPicker: React.FC = () => {
   const { kind, setKind } = usePracticeLog();
   return (
-    <div
-      className={`log-choices ${compact ? "is-compact" : ""}`}
-      role="group"
-      aria-label="What did you do?"
-    >
+    <div className="log-choices" role="group" aria-label="What did you do?">
       {LOG_KINDS.map(({ id, label, short }) => (
         <button
           key={id}

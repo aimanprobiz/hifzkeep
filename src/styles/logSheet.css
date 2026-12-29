@@ -16,17 +16,6 @@
   background: color-mix(in srgb, var(--accent-primary) 14%, var(--bg-surface));
 }
 
-.log-choices.is-compact {
-  flex: 1;
-  gap: 4px;
-}
-
-.log-choices.is-compact > * {
-  min-height: 38px;
-  padding-inline: 4px;
-  font-size: 13px;
-}
-
 /* 16px or larger stops iPhones zooming in on form fields */
 .log-select,
 .log-date,
@@ -136,12 +125,37 @@
   cursor: pointer;
 }
 
-.reader-log-bar .log-choices {
+/* While picking verses: the same buttons as beside a tapped verse, for the last one tapped */
+.verse-actions {
+  display: flex;
+  flex: 1;
   min-width: 0;
+  max-width: 420px;
 }
 
-.reader-log-bar .log-choices .btn {
-  padding-inline: 4px;
+.verse-actions button {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 46px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.verse-actions button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .reader-log-bar > .btn {
