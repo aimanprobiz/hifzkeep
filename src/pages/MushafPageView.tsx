@@ -97,7 +97,6 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   const pageVerseKeys = useMemo(() => pageData.verses.map((v) => v.verseKey), [pageData.verses]);
 
   const recall = useRecall(isRecalling, pageData.pageNumber, pageVerseKeys);
-  const hideAllVerses = recall.hideAll;
   const isAllShown = recall.nextKey === null;
 
   // The tapped verse. Its page is kept too, so that turning the page lets go of it.
@@ -173,15 +172,13 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
     (targetPage: number) => {
       const clamped = Math.min(604, Math.max(1, targetPage));
       if (clamped === pageData.pageNumber) return;
-      // So that a page is blank again when it's opened a second time
-      hideAllVerses();
       const next = new URLSearchParams(searchParams);
       next.delete("verse");
       next.delete("tr");
       const qs = next.toString();
       navigate(`/page/${clamped}${qs ? `?${qs}` : ""}`, { replace: true });
     },
-    [hideAllVerses, navigate, pageData.pageNumber, searchParams]
+    [navigate, pageData.pageNumber, searchParams]
   );
 
   const swipeBackHandlers = useSwipeBack(!isSheetOpen && !menuOpen, () => navigate(readReaderOrigin()));
@@ -215,7 +212,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   };
   const toggleQuickLogMode = () => toggleMode("log", quickLogMode);
   const toggleRecall = () => {
-    hideAllVerses();
+    recall.reset();
     toggleMode("recall", isRecalling);
   };
 
@@ -457,7 +454,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
             if (recall.nextKey) showVerse(recall.nextKey);
           }}
           onHideAll={() => {
-            hideAllVerses();
+            recall.hidePage();
             readerRef.current?.scrollTo(0, 0);
           }}
           onLog={() => {
