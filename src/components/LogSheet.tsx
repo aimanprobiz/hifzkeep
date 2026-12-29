@@ -9,6 +9,7 @@ import {
   type LogScope,
 } from "../domain/practiceLog";
 import { parseDateKey, toLocalDateKey } from "../domain/dailyLogRollup";
+import { getOtherDayLabel } from "../domain/pickDay";
 import { usePracticeLog, type LogPreset } from "../hooks/usePracticeLog";
 import { LogKindPicker } from "./LogKindPicker";
 
@@ -76,6 +77,7 @@ export const LogSheet: React.FC<LogSheetProps> = ({
       }),
     [dataset, scope, surahNumber, verses, pages, juzNumber]
   );
+  const otherDayLabel = getOtherDayLabel(dateKey, todayKey);
   const alreadyLogged = useMemo(() => {
     const logged = getVersesOfKind(dailyLogsByDate[dateKey], kind);
     return selection?.verseKeys.filter((key) => logged.has(key)) ?? [];
@@ -139,13 +141,14 @@ export const LogSheet: React.FC<LogSheetProps> = ({
             className="log-pick"
             onClick={() => {
               onClose();
-              preset.onPickVerses?.();
+              preset.onPickVerses?.(dateKey);
             }}
           >
             <MousePointerClick size={22} aria-hidden="true" />
             <span className="log-pick-text">
               <span className="log-pick-title">Pick verses one by one</span>
-              <span className="log-pick-hint">Tap each one to log as {kindLabel}</span>
+              <span className="log-pick-hint">Tap each one to log as {kindLabel}
+                {otherDayLabel && `, ${otherDayLabel}`}</span>
             </span>
             <ChevronRight size={18} aria-hidden="true" />
           </button>

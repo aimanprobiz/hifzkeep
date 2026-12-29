@@ -25,6 +25,7 @@ import { QuranListHeader } from "../components/QuranListHeader";
 import { ProgressListRow } from "../components/ProgressListRow";
 import { PageSectionCard } from "../components/PageSectionCard";
 import { VerseStatusSheet } from "../components/VerseStatusSheet";
+import { startPicking, stopPicking } from "../domain/pickDay";
 import { VERSE_SHEET_STATE } from "../domain/verseNavigation";
 
 interface JuzPageProps {
@@ -100,17 +101,9 @@ export const JuzPage: React.FC<JuzPageProps> = ({
     [dataset, activeVerseKey]
   );
 
-  const toggleQuickLogMode = () => {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (prev.get("log") === "1") next.delete("log");
-        else next.set("log", "1");
-        return next;
-      },
-      { replace: true }
-    );
-  };
+  const pickVerses = (dateKey: string) =>
+    setSearchParams((prev) => startPicking(prev, dateKey, todayKey), { replace: true });
+  const handleStopPicking = () => setSearchParams(stopPicking, { replace: true });
 
   const handleNavigateVerse = (targetVerseKey: string) => {
     const next = new URLSearchParams(searchParams);
@@ -139,9 +132,9 @@ export const JuzPage: React.FC<JuzPageProps> = ({
           agg={agg}
           quickLogMode={quickLogMode}
           onBack={backToMushaf}
-          onStopPicking={toggleQuickLogMode}
+          onStopPicking={handleStopPicking}
           onOpenLog={() =>
-            openLog({ scope: "juz", juzNumber: juz.juzNumber, onPickVerses: toggleQuickLogMode })
+            openLog({ scope: "juz", juzNumber: juz.juzNumber, onPickVerses: pickVerses })
           }
           onOpenPageView={() =>
             focusedPageNumber

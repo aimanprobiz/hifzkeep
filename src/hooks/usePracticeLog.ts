@@ -13,7 +13,7 @@ export interface LogPreset {
   juzNumber?: number;
   dateKey?: string;
   /** Offers tapping verses on the current screen instead of choosing a range. */
-  onPickVerses?: () => void;
+  onPickVerses?: (dateKey: string) => void;
   /** Called after logging, with what was logged. */
   onLogged?: (verseKeys: string[]) => void;
 }
@@ -23,11 +23,14 @@ export interface PracticeLog {
   kind: LogKind;
   kindLabel: string;
   setKind: (kind: LogKind) => void;
-  /** Verses logged today with the current kind. */
-  loggedToday: Set<string>;
+  /** Names the day that taps are logged on while picking verses. Empty for today. */
+  otherDayLabel: string | null;
+  /** Verses logged with the current kind today, or on the day chosen for picking verses. */
+  loggedOnDay: Set<string>;
   /** Verses logged today with any kind. */
   loggedTodayAnyKind: Set<string>;
   isLoggedToday: (verseKey: string, kind: LogKind) => boolean;
+  /** Logs or removes a verse, on the same day as loggedOnDay. */
   toggleVerse: (verseKey: string) => void;
   logVerses: (verseKeys: string[], kind: LogKind, message?: string) => void;
   /** Without a kind, removes the verses from that day entirely. */

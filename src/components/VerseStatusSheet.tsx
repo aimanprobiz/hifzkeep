@@ -60,7 +60,7 @@ export const VerseStatusSheet: React.FC<VerseStatusSheetProps> = ({
 }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { kindLabel, loggedToday, newVerses, toggleVerse } = usePracticeLog();
+  const { kindLabel, loggedOnDay, newVerses, toggleVerse } = usePracticeLog();
   const { state: locationState } = useLocation();
   const isClosingRef = useRef(false);
   const activeKey = searchParams.get("verse");
@@ -363,16 +363,16 @@ export const VerseStatusSheet: React.FC<VerseStatusSheetProps> = ({
               type="button"
               className="btn"
               style={{ fontSize: "13px" }}
-              aria-pressed={loggedToday.has(activeKey)}
+              aria-pressed={loggedOnDay.has(activeKey)}
               onClick={() => toggleVerse(activeKey)}
             >
               <CalendarCheck
                 size={14}
-                style={{ color: loggedToday.has(activeKey) ? "var(--accent-primary)" : undefined }}
+                style={{ color: loggedOnDay.has(activeKey) ? "var(--accent-primary)" : undefined }}
                 aria-hidden="true"
               />
               <span>
-                {loggedToday.has(activeKey) ? `Logged: ${kindLabel}` : `Log as ${kindLabel}`}
+                {loggedOnDay.has(activeKey) ? `Logged: ${kindLabel}` : `Log as ${kindLabel}`}
               </span>
             </button>
           )}

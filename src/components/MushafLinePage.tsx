@@ -219,9 +219,9 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
     return () => window.removeEventListener("resize", fitLines);
   }, [rows, isLoading, showsPrint, script, immersive, isRoundPage]);
 
-  const { newVerses, loggedToday, loggedTodayAnyKind } = usePracticeLog();
+  const { newVerses, loggedOnDay, loggedTodayAnyKind } = usePracticeLog();
   // While picking verses, only the chosen kind counts, because a tap adds or removes that kind
-  const markedAsLogged = quickLogEnabled ? loggedToday : loggedTodayAnyKind;
+  const markedAsLogged = quickLogEnabled ? loggedOnDay : loggedTodayAnyKind;
 
   const handleTokenTap = ({ id, verseKey }: MushafWordToken) => {
     if (onToggleQuickLog) {
@@ -417,7 +417,7 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
                         style={showsPrint ? { fontFamily: word.glyph?.font } : undefined}
                         onClick={() => handleTokenTap(word)}
                         aria-label={`Verse ${word.verseKey}${isConcealed ? ", hidden" : ""}${
-                          isLogged ? ", logged today" : quickLogEnabled ? ", not logged today" : ""
+                          isLogged ? ", logged" : quickLogEnabled ? ", not logged" : ""
                         }, status ${status}`}
                       >
                         {showsPrint ? word.glyph?.char : getWordText(word, script)}

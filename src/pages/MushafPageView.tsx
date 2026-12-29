@@ -12,6 +12,7 @@ import {
   getAdjacentVerseKey,
   getNextKeyInList,
 } from "../domain/verseNavigation";
+import { startPicking, stopPicking } from "../domain/pickDay";
 import { getSectionForPage } from "../domain/quranSection";
 import type { LogKind } from "../types/dailyLog";
 import type { DailyPlan } from "../types/plan";
@@ -82,7 +83,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   const translatedKey = searchParams.get("tr");
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const { kindLabel, loggedToday, loggedTodayAnyKind, isLoggedToday, newVerses, toggleVerse, logVerses, openLog, readingPage, setReadingPage } = usePracticeLog();
+  const { kindLabel, otherDayLabel, loggedOnDay, loggedTodayAnyKind, isLoggedToday, newVerses, toggleVerse, logVerses, openLog, readingPage, setReadingPage } = usePracticeLog();
 
   const parsedPage = Math.min(604, Math.max(1, Number(pageNumber) || 1));
   const pageData = dataset.pages[parsedPage - 1] ?? dataset.pages[0];
@@ -109,7 +110,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [tappedKey]);
 
-  const loggedOnPage = pageVerseKeys.filter((k) => loggedToday.has(k)).length;
+  const loggedOnPage = pageVerseKeys.filter((k) => loggedOnDay.has(k)).length;
   const isPageLogged = loggedOnPage === pageVerseKeys.length;
   // Picking carries on there. On a page that isn't finished, Done stops it.
   const doneOpensNextPage = isPageLogged && pageData.pageNumber < 604;
@@ -197,14 +198,13 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   });
 
   /** Picking verses and revising from memory both change what a tap does, so only one can be on. */
-  const toggleMode = (mode: "log" | "recall", isOn: boolean) => {
+  const toggleMode = (mode: "log" | "recall", isOn: boolean, dateKey = todayKey) => {
     setTapped(null);
     setSearchParams(
       (prev) => {
-        const next = new URLSearchParams(prev);
-        next.delete("log");
+        const next = mode === "log" && !isOn ? startPicking(prev, dateKey, todayKey) : stopPicking(prev);
         next.delete("recall");
-        if (!isOn) next.set(mode, "1");
+        if (mode === "recall" && !isOn) next.set("recall", "1");
         return next;
       },
       { replace: true }
@@ -222,7 +222,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
       scope: "page",
       pageNumber: pageData.pageNumber,
       kind,
-      onPickVerses: isTranslated ? undefined : toggleQuickLogMode,
+      onPickVerses: isTranslated ? undefined : (dateKey) => toggleMode("log", false, dateKey),
       onLogged: (verseKeys) => {
         // Carry on after the last page that was logged, if this page is finished too
         if (!pageVerseKeys.every((key) => verseKeys.includes(key))) return;
@@ -327,7 +327,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
    * logged already is only chosen, so it can be graded. A second tap takes its log away.
    */
   const handlePickVerse = (verseKey: string) => {
-    const isLogged = loggedToday.has(verseKey);
+    const isLogged = loggedOnDay.has(verseKey);
     const isRemoving = isLogged && verseKey === tappedKey;
     if (!isLogged || isRemoving) toggleVerse(verseKey);
     setTapped(isRemoving ? null : { pageNumber: pageData.pageNumber, verseKey });
@@ -383,7 +383,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
 
   const verseActions = {
     logLabel: kindLabel,
-    isLogged: tappedKey !== null && loggedToday.has(tappedKey),
+    isLogged: tappedKey !== null && loggedOnDay.has(tappedKey),
     onGrade: () => tappedKey && handleOpenVerse(tappedKey),
     onToggleLog: () => tappedKey && toggleVerse(tappedKey),
     onTranslate: () => tappedKey && handleOpenTranslation(tappedKey),
@@ -418,7 +418,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
     >
       <ReaderBar
         title={pageSurahLabel}
-        subtitle={`Juz' ${pageData.juzNumbers.join(", ")} · ${pageAggregate.completionPercent}% memorised`}
+        subtitle={quickLogMode && !isTranslated && otherDayLabel ? `Logging for ${otherDayLabel}` : `Juz' ${pageData.juzNumbers.join(", ")} · ${pageAggregate.completionPercent}% memorised`}
         // The bar for reciting has no page number. Without a surah's name, the title is the number.
         showsPageNumber={isRecalling && !isTranslated && pageData.banners.length > 0}
         pageNumber={pageData.pageNumber}

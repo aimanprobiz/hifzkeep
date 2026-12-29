@@ -18,6 +18,7 @@ import { DetailHeroHeader } from "../components/DetailHeroHeader";
 import { BackToTopButton } from "../components/BackToTopButton";
 import { PageSectionCard } from "../components/PageSectionCard";
 import { VerseStatusSheet } from "../components/VerseStatusSheet";
+import { startPicking, stopPicking } from "../domain/pickDay";
 import { VERSE_SHEET_STATE } from "../domain/verseNavigation";
 
 interface SurahViewPageProps {
@@ -105,17 +106,9 @@ export const SurahViewPage: React.FC<SurahViewPageProps> = ({
     [dataset, activeVerseKey]
   );
 
-  const toggleQuickLogMode = () => {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (prev.get("log") === "1") next.delete("log");
-        else next.set("log", "1");
-        return next;
-      },
-      { replace: true }
-    );
-  };
+  const pickVerses = (dateKey: string) =>
+    setSearchParams((prev) => startPicking(prev, dateKey, todayKey), { replace: true });
+  const handleStopPicking = () => setSearchParams(stopPicking, { replace: true });
 
   const handleOpenVerse = (verseKey: string) => {
     const pageNum = dataset.verseToPage[verseKey];
@@ -151,9 +144,9 @@ export const SurahViewPage: React.FC<SurahViewPageProps> = ({
         agg={surahAggregate}
         quickLogMode={quickLogMode}
         onBack={backToMushaf}
-        onStopPicking={toggleQuickLogMode}
+        onStopPicking={handleStopPicking}
         onOpenLog={() =>
-          openLog({ scope: "surah", surahNumber: surah.number, onPickVerses: toggleQuickLogMode })
+          openLog({ scope: "surah", surahNumber: surah.number, onPickVerses: pickVerses })
         }
         onOpenPageView={() =>
           focusedPageNumber

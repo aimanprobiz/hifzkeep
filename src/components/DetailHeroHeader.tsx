@@ -2,6 +2,7 @@
 import { ArrowLeft, BookOpen, CalendarPlus, Check, GraduationCap } from "lucide-react";
 import type { MasteryAggregate, MasteryLevel } from "../types/memorization";
 import { GradeSheet } from "./GradeSheet";
+import { usePracticeLog } from "../hooks/usePracticeLog";
 import { SectionSummary } from "./SectionSummary";
 import { LogKindPicker } from "./LogKindPicker";
 
@@ -32,6 +33,7 @@ export const DetailHeroHeader: React.FC<DetailHeroHeaderProps> = ({
   onOpenPageView,
   onApplyBulkStatus,
 }) => {
+  const { otherDayLabel } = usePracticeLog();
   const [gradeOpen, setGradeOpen] = useState(false);
 
   return (
@@ -86,7 +88,7 @@ export const DetailHeroHeader: React.FC<DetailHeroHeaderProps> = ({
         <>
           <LogKindPicker />
           <p className="detail-hero-hint" role="status">
-            Tap a verse to log it for today. Tap its eye to open it.
+            Tap a verse to log it for {otherDayLabel ?? "today"}. Tap its eye to open it.
           </p>
         </>
       )}

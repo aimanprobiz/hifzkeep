@@ -14,6 +14,7 @@ import {
 } from "../domain/practiceLog";
 import { PracticeLogContext, type LogPreset, type PracticeLog } from "../hooks/usePracticeLog";
 import { advanceBookmark } from "../domain/readingBookmark";
+import { getOtherDayLabel, getPickDay } from "../domain/pickDay";
 import { useTodayKey } from "../hooks/useTodayKey";
 import { LogSheet } from "./LogSheet";
 
@@ -63,7 +64,8 @@ export const PracticeLogProvider: React.FC<PracticeLogProviderProps> = ({
   const todayKey = useTodayKey();
   const [kind, setKindState] = useState<LogKind>(readKind);
   // Tied to the screen it was opened on, so the phone's Back button closes it
-  const { key: screenKey } = useLocation();
+  const { key: screenKey, search } = useLocation();
+  const pickDay = getPickDay(new URLSearchParams(search), todayKey);
   const [sheet, setSheet] = useState<{ preset: LogPreset; screenKey: string } | null>(null);
   const preset = sheet?.screenKey === screenKey ? sheet.preset : null;
   const [change, setChange] = useState<UndoableChange | null>(null);
@@ -132,13 +134,14 @@ export const PracticeLogProvider: React.FC<PracticeLogProviderProps> = ({
 
   const value = useMemo<PracticeLog>(() => {
     const todayEntry = dailyLogsByDate[todayKey];
-    const loggedToday = getVersesOfKind(todayEntry, kind);
+    const loggedOnDay = getVersesOfKind(dailyLogsByDate[pickDay], kind);
     const count = (n: number) => `${n} ${n === 1 ? "verse" : "verses"}`;
     return {
       kind,
       kindLabel: LOG_KINDS.find((k) => k.id === kind)!.short,
       setKind,
-      loggedToday,
+      otherDayLabel: getOtherDayLabel(pickDay, todayKey),
+      loggedOnDay,
       loggedTodayAnyKind: new Set(todayEntry?.loggedVerseKeys),
       isLoggedToday: (verseKey, ofKind) =>
         todayEntry?.kinds?.[verseKey]?.includes(ofKind) ?? false,
@@ -146,16 +149,16 @@ export const PracticeLogProvider: React.FC<PracticeLogProviderProps> = ({
         // An older undo would also wipe this tap, so withdraw it
         setChange(null);
         onUpdateLogs((logs, progress) =>
-          loggedToday.has(verseKey)
-            ? removeFromLog(logs, todayKey, [verseKey], kind)
-            : addToLog(logs, todayKey, [verseKey], kind, progress)
+          loggedOnDay.has(verseKey)
+            ? removeFromLog(logs, pickDay, [verseKey], kind)
+            : addToLog(logs, pickDay, [verseKey], kind, progress)
         );
         // The last verse of the bookmarked page finishes it, as logging the whole page does
         const isOnBookmark =
           readingPage &&
           dataset.pages[readingPage - 1].verses.some((v) => v.verseKey === verseKey);
-        if (!isOnBookmark || loggedToday.has(verseKey)) return;
-        const nextReadingPage = bookmarkAfter([...loggedToday, verseKey], kind);
+        if (!isOnBookmark || loggedOnDay.has(verseKey)) return;
+        const nextReadingPage = bookmarkAfter([...loggedOnDay, verseKey], kind);
         if (nextReadingPage !== readingPage) onSetReadingPage(nextReadingPage);
       },
       logVerses: (verseKeys, ofKind, message = `${count(verseKeys.length)} logged`) =>
@@ -213,6 +216,7 @@ export const PracticeLogProvider: React.FC<PracticeLogProviderProps> = ({
     onRestoreGrades,
     onSetReadingPage,
     onUpdateLogs,
+    pickDay,
     progressByVerse,
     readingPage,
     screenKey,

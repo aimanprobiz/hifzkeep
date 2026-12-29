@@ -65,10 +65,10 @@ export const VerseBoxGrid: React.FC<VerseBoxGridProps> = ({
   onSelectVerse,
   onToggleQuickLog,
 }) => {
-  const { newVerses, loggedToday, loggedTodayAnyKind } = usePracticeLog();
+  const { newVerses, loggedOnDay, loggedTodayAnyKind } = usePracticeLog();
   const quickLogEnabled = Boolean(onToggleQuickLog);
   // While picking verses, only the chosen kind counts, because a tap adds or removes that kind
-  const markedAsLogged = quickLogEnabled ? loggedToday : loggedTodayAnyKind;
+  const markedAsLogged = quickLogEnabled ? loggedOnDay : loggedTodayAnyKind;
 
   // Verse numbers restart with each surah, so name the surahs when a page has several
   const groups: PageVerseSlot[][] = [];
@@ -122,7 +122,7 @@ export const VerseBoxGrid: React.FC<VerseBoxGridProps> = ({
           aria-label={
             quickLogEnabled || isLoggedToday
               ? `Verse ${slot.verseKey}, ${
-                  isLoggedToday ? "logged today" : "not logged today"
+                  isLoggedToday ? "logged" : "not logged"
                 }, ${STATUS_LABELS[status]}`
               : `Verse ${slot.verseKey}, ${STATUS_LABELS[status]}`
           }
