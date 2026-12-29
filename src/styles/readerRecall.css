@@ -86,14 +86,35 @@
 
 /* Revising from memory. Hidden words keep their place, so nothing moves when they appear. */
 .is-fullscreen-reader .mushaf-word-line :is(.mushaf-word-btn, .mushaf-gap) {
-  transition: opacity 220ms ease-out;
+  transition: opacity 220ms ease-out, color 220ms ease-out;
 }
 
-.is-fullscreen-reader .mushaf-word-line :is(.mushaf-word-btn, .mushaf-gap).is-concealed {
+.is-fullscreen-reader .mushaf-word-line .mushaf-gap.is-concealed {
   opacity: 0;
+  transition: none;
+}
+
+/* Only the letters are clear, because the word still has its faint mark */
+.is-fullscreen-reader .mushaf-word-line .mushaf-word-btn.is-concealed {
+  position: relative;
+  background: none !important;
+  color: transparent !important;
   transition: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* Barely there, to show where to tap. As tall as the part of a line where a tap counts,
+ * which is TAP_REACH in recallWords. */
+.is-fullscreen-reader .mushaf-word-btn.is-concealed::before {
+  content: "";
+  position: absolute;
+  inset: 50% calc(var(--mushaf-font-size) * 0.03) auto;
+  height: calc(var(--mushaf-font-size) * 1.1);
+  border-radius: calc(var(--mushaf-font-size) * 0.28);
+  background: color-mix(in srgb, var(--reader-ink) 4%, transparent);
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .reader-log-bar.is-recall {
