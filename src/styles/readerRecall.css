@@ -112,7 +112,7 @@
   inset: 50% calc(var(--mushaf-font-size) * 0.03) auto;
   height: calc(var(--mushaf-font-size) * 1.1);
   border-radius: calc(var(--mushaf-font-size) * 0.28);
-  background: color-mix(in srgb, var(--reader-ink) 4%, transparent);
+  background: color-mix(in srgb, var(--reader-ink) 2.5%, transparent);
   transform: translateY(-50%);
   pointer-events: none;
 }
