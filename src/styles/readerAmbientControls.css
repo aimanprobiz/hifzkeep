@@ -140,7 +140,7 @@
 
 /* Phone held sideways: the page fills the width with big text and scrolls.
  * Only the bars for picking and revealing verses always stay, to leave the most room for reading.
- * The query matches SCROLLING_PAGE_QUERY in MushafLinePage. */
+ * The query matches SCROLLING_PAGE_QUERY in useFloatingTools. */
 @media (orientation: landscape) and (max-height: 500px) {
   .is-immersive-reader.is-fullscreen-reader {
     /* The camera is on one side only, but both sides get the same margin to stay centred.
@@ -208,5 +208,26 @@
   .is-fullscreen-reader .reader-plan-bar,
   .is-fullscreen-reader .reader-log-bar:not(.is-picking, .is-recall) {
     position: static;
+  }
+
+  /* Just after turning the phone, the buttons float over the page before going to its end */
+  .is-fullscreen-reader:is(.has-floating-tools, .has-leaving-tools)
+    :is(.reader-tools, .reader-plan-bar, .reader-log-bar:not(.is-picking, .is-recall)) {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .is-fullscreen-reader.has-leaving-tools
+    :is(.reader-tools, .reader-plan-bar, .reader-log-bar:not(.is-picking, .is-recall)) {
+    transform: translateY(100%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .is-fullscreen-reader:is(.has-floating-tools, .has-leaving-tools)
+      :is(.reader-tools, .reader-plan-bar, .reader-log-bar:not(.is-picking, .is-recall)) {
+      transition: none;
+    }
   }
 }

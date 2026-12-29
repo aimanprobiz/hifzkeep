@@ -18,6 +18,7 @@ import type { LogKind } from "../types/dailyLog";
 import type { DailyPlan } from "../types/plan";
 import { listPlanItems } from "../domain/dailyPlan";
 import { PlanDoneBar } from "../components/PlanDoneBar";
+import { useFloatingTools } from "../hooks/useFloatingTools";
 import { usePageSwipe } from "../hooks/usePageSwipe";
 import { useSwipeBack } from "../hooks/useSwipeBack";
 import { useRecordLastPage } from "../hooks/useLastPage";
@@ -91,6 +92,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
 
   // Sideways, the page scrolls, so each new page has to start from its first line
   const readerRef = useRef<HTMLDivElement>(null);
+  const floatingTools = useFloatingTools(readerRef);
   useLayoutEffect(() => {
     readerRef.current?.scrollTo(0, 0);
   }, [pageData.pageNumber, isTranslated]);
@@ -392,7 +394,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   return (
     <div
       ref={readerRef}
-      className="is-immersive-reader is-fullscreen-reader"
+      className={`is-immersive-reader is-fullscreen-reader ${floatingTools === "away" ? "" : `has-${floatingTools}-tools`}`}
       onClick={(e) => {
         const isOnVerse =
           e.target instanceof Element &&

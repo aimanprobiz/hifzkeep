@@ -6,6 +6,7 @@ import type { VerseProgressRecord } from "../types/memorization";
 import type { MushafWordToken } from "../types/mushafLayout";
 import { getWordText } from "../domain/mushafLineLayout";
 import { PRINT_BISMILLAH } from "../services/printFonts";
+import { SCROLLING_PAGE_QUERY } from "../hooks/useFloatingTools";
 import { useMushafPage } from "../hooks/useMushafPage";
 import { useMushafScript } from "../hooks/useMushafScript";
 import { toArabicIndicDigits } from "../utils/arabicDigits";
@@ -40,7 +41,6 @@ const MAX_FONT_PX = 40;
 /** How far a letter can reach past the end of its line before the screen's edge cuts it, in ems. */
 const LINE_END_ROOM = 0.2;
 const MAX_LINE_END_PADDING = 0.5;
-const SCROLLING_PAGE_QUERY = "(orientation: landscape) and (max-height: 500px)";
 const MAX_SCROLLING_FONT_PX = 64;
 // Size every page aims for, as a share of the line width (about 24px on a phone)
 const TARGET_FONT_RATIO = 0.065;
