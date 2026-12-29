@@ -1,24 +1,57 @@
-/** How many of a verse's words are showing, counted from its start. */
-export type ShownWords = Record<string, number>;
+/** Which words of each verse are showing, by their place in it, or "all" with its signs too. */
+export type ShownWords = Record<string, number[] | "all">;
 
-/** The count of a verse that shows completely, with its signs. */
-export const WHOLE_VERSE = Infinity;
-
-/** Adds to what is showing. Nothing that already shows is taken away. */
-export function addShownWords(words: ShownWords, added: ShownWords): ShownWords {
-  const next = { ...words };
-  for (const [key, count] of Object.entries(added)) next[key] = Math.max(next[key] ?? 0, count);
-  return next;
+export function isWordShown(shown: ShownWords, verseKey: string, wordIndex: number): boolean {
+  const words = shown[verseKey];
+  return words === "all" || Boolean(words?.includes(wordIndex));
 }
+
+/* Finding verses and words under a finger, on the page as it's drawn. */
 
 // How far towards another line the finger goes before it counts as being on it. More than
 // half way, so that a drag along one line doesn't slip and show words of the next.
 const LINE_CHANGE_SHARE = 0.75;
+// How far from the middle of a line a tap still counts, as a share of the letter size. A tap
+// between two lines does nothing, because it's unclear which one was meant.
+const TAP_REACH = 0.55;
+const TAP_REACH_SIDEWAYS_PX = 8;
 
 const getMiddle = (el: Element) => {
   const { top, bottom } = el.getBoundingClientRect();
   return (top + bottom) / 2;
 };
+
+const getDistance = (el: Element, x: number) => {
+  const { left, right } = el.getBoundingClientRect();
+  return Math.max(left - x, x - right, 0);
+};
+
+const listWords = (parent: Element) => [
+  ...parent.querySelectorAll<HTMLElement>(".mushaf-word-btn[data-word-index]"),
+];
+
+/** Adds to what is showing. A verse whose last hidden word appears is complete. */
+export function addShownWords(page: Element, shown: ShownWords, added: ShownWords): ShownWords {
+  const next = { ...shown };
+  for (const [key, words] of Object.entries(added)) {
+    const before = next[key] ?? [];
+    if (before === "all" || words === "all") {
+      next[key] = "all";
+      continue;
+    }
+    const merged = new Set([...before, ...words]);
+    const isComplete = listWords(page).every(
+      (el) => el.dataset.verseKey !== key || merged.has(Number(el.dataset.wordIndex))
+    );
+    next[key] = isComplete ? "all" : [...merged];
+  }
+  return next;
+}
+
+/** The first words of a verse, up to and with the one given. */
+export const getWordsUpTo = (verseKey: string, wordIndex: number): ShownWords => ({
+  [verseKey]: Array.from({ length: wordIndex + 1 }, (_, i) => i),
+});
 
 /** The line of words nearest to a height on the screen, or null on a surah's name or a bismillah. */
 export function findLine(page: Element, y: number, current: Element | null): Element | null {
@@ -36,53 +69,48 @@ export function findLine(page: Element, y: number, current: Element | null): Ele
   return nearest?.classList.contains("mushaf-word-line") ? nearest : current;
 }
 
-/** Which verse a drag from this point shows. After a finished verse's number, that's the next one. */
-export function findStartVerse(
+/** What a tap at this point is on. Phones also count near misses, which can be another line. */
+export function findTapped(page: Element, x: number, y: number) {
+  const line = findLine(page, y, null);
+  if (!line) return null;
+  const letterSize = parseFloat(getComputedStyle(page).getPropertyValue("--mushaf-font-size"));
+  if (Math.abs(getMiddle(line) - y) > letterSize * TAP_REACH) return null;
+  let nearest: HTMLElement | null = null;
+  for (const el of line.querySelectorAll<HTMLElement>("[data-verse-key]")) {
+    if (!nearest || getDistance(el, x) < getDistance(nearest, x)) nearest = el;
+  }
+  if (!nearest || getDistance(nearest, x) > TAP_REACH_SIDEWAYS_PX) return null;
+  const { verseKey, wordIndex } = nearest.dataset;
+  return {
+    verseKey: verseKey!,
+    wordIndex: wordIndex === undefined ? undefined : Number(wordIndex),
+  };
+}
+
+/** Whether a drag from this point has words to show. After a finished verse's number, it's about the next one. */
+export function canShowFrom(
   line: Element,
   x: number,
   verseKeys: string[],
   shown: ShownWords
-): string | null {
+): boolean {
   const parts = [...line.querySelectorAll<HTMLElement>("[data-verse-key]")];
   // Arabic runs from the right, so the finger has reached every part that starts to its right
   const part = parts.findLast((el) => el.getBoundingClientRect().right > x) ?? parts[0];
-  let key = part?.dataset.verseKey ?? null;
-  if (key && part.classList.contains("mushaf-ayah-end") && shown[key] === WHOLE_VERSE) {
-    key = verseKeys[verseKeys.indexOf(key) + 1] ?? null;
+  let key: string | undefined = part?.dataset.verseKey;
+  if (key && part.classList.contains("mushaf-ayah-end") && shown[key] === "all") {
+    key = verseKeys[verseKeys.indexOf(key) + 1];
   }
-  return key && shown[key] !== WHOLE_VERSE ? key : null;
+  return key !== undefined && shown[key] !== "all";
 }
 
-const listWords = (page: Element) => [
-  ...page.querySelectorAll<HTMLElement>(".mushaf-word-btn[data-word-index]"),
-];
-
-/** The first words of a verse, up to and with the one given. Its last word completes it. */
-export function getWordsUpTo(page: Element, verseKey: string, wordIndex: number): ShownWords {
-  const last = listWords(page).findLast((el) => el.dataset.verseKey === verseKey);
-  const isLast = !last || wordIndex >= Number(last.dataset.wordIndex);
-  return { [verseKey]: isLast ? WHOLE_VERSE : wordIndex + 1 };
-}
-
-/** Every word from the start of a verse to a point, which can be in a later verse. */
-export function getWordsToPoint(
-  page: Element,
-  startVerse: string,
-  line: Element,
-  x: number
-): ShownWords {
-  const lines = [...page.querySelectorAll(".mushaf-line-row")];
-  const lineIndex = lines.indexOf(line);
-  const words = listWords(page);
-  const reached: ShownWords = {};
-  for (const el of words.slice(words.findIndex((w) => w.dataset.verseKey === startVerse))) {
-    const wordLine = lines.indexOf(el.closest(".mushaf-line-row")!);
-    if (wordLine > lineIndex) break;
-    if (wordLine === lineIndex && el.getBoundingClientRect().right <= x) break;
-    reached[el.dataset.verseKey!] = Number(el.dataset.wordIndex);
+/** The words of one line that a finger passed over, between two points. */
+export function getWordsBetween(line: Element, x1: number, x2: number): ShownWords {
+  const passed: Record<string, number[]> = {};
+  for (const el of listWords(line)) {
+    const { left, right } = el.getBoundingClientRect();
+    if (right < Math.min(x1, x2) || left > Math.max(x1, x2)) continue;
+    (passed[el.dataset.verseKey!] ??= []).push(Number(el.dataset.wordIndex));
   }
-  return Object.assign(
-    {},
-    ...Object.entries(reached).map(([key, index]) => getWordsUpTo(page, key, index))
-  );
+  return passed;
 }

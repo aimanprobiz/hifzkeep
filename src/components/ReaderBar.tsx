@@ -7,6 +7,8 @@ interface ReaderBarProps {
   subtitle: string;
   /** Brings the bar back when it changes. */
   pageNumber: number;
+  /** Adds the page number to the subtitle. */
+  showsPageNumber: boolean;
   menuOpen: boolean;
   isSheetOpen: boolean;
   onBack: () => void;
@@ -20,6 +22,7 @@ export const ReaderBar: React.FC<ReaderBarProps> = ({
   title,
   subtitle,
   pageNumber,
+  showsPageNumber,
   menuOpen,
   isSheetOpen,
   onBack,
@@ -46,7 +49,10 @@ export const ReaderBar: React.FC<ReaderBarProps> = ({
       </button>
       <button type="button" className="reader-bar-title" onClick={onOpenMenu}>
         <span className="reader-bar-name">{title}</span>
-        <span className="reader-bar-sub">{subtitle}</span>
+        <span className={`reader-bar-sub ${showsPageNumber ? "has-page" : ""}`}>
+          <span>{subtitle}</span>
+          {showsPageNumber && <span>&nbsp;· Page {pageNumber}</span>}
+        </span>
       </button>
       <div className="reader-bar-end">
         <button

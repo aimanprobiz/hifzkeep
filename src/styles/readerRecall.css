@@ -109,29 +109,6 @@
   flex: 1;
 }
 
-.recall-page {
-  color: var(--reader-muted);
-  font-size: 14px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* On a phone it sits in the middle, under the text, where the page number always is */
-@media (max-width: 480px) {
-  .reader-log-bar.is-recall {
-    flex-wrap: wrap;
-    row-gap: 4px;
-  }
-
-  .recall-page {
-    order: -1;
-    flex-basis: 100%;
-    line-height: 18px;
-    text-align: center;
-  }
-}
-
 /* A drag shows words, so it shouldn't select them too */
 .reader-canvas.is-recalling .mushaf-word-btn {
   user-select: none;

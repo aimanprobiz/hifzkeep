@@ -122,6 +122,24 @@
   color: var(--reader-muted);
 }
 
+/* Reaches a little into the empty edges of the buttons beside it. If that isn't enough on a
+ * small phone, the first part is cut short and never the page number. */
+.reader-bar-sub.has-page {
+  display: flex;
+  max-width: calc(100% + 20px);
+}
+
+.reader-bar-sub.has-page > span {
+  flex-shrink: 0;
+}
+
+.reader-bar-sub.has-page > span:first-child {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .reading-bar-title {
   display: flex;
   flex-direction: column;

@@ -11,11 +11,12 @@ interface UsePageSwipeOptions {
 }
 
 const AXIS_LOCK_PX = 12;
+export const MIN_SWIPE_PX = 56;
 
 export function usePageSwipe({
   disabled = false,
   edgeGuardPx = 28,
-  minSwipePx = 56,
+  minSwipePx = MIN_SWIPE_PX,
   onDrag,
   onSwipeLeft,
   onSwipeRight,

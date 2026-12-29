@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { addShownWords, WHOLE_VERSE, type ShownWords } from "../domain/recallWords";
+import { isWordShown, type ShownWords } from "../domain/recallWords";
 
 interface RecallProgress {
   pageNumber: number;
@@ -13,28 +13,21 @@ export function useRecall(isOn: boolean, pageNumber: number, verseKeys: string[]
   const [saved, setSaved] = useState<RecallProgress | null>(null);
   const hideAll = useCallback(() => setSaved(null), []);
   const words = isOn && saved?.pageNumber === pageNumber ? saved.words : NOTHING_SHOWN;
-  const isWhole = (verseKey: string) => words[verseKey] === WHOLE_VERSE;
-  const nextKey = verseKeys.find((key) => !isWhole(key)) ?? null;
+  const isWhole = (verseKey: string) => words[verseKey] === "all";
 
   return {
     words,
-    nextKey,
+    nextKey: verseKeys.find((key) => !isWhole(key)) ?? null,
     shownCount: verseKeys.filter(isWhole).length,
-    /** How many opening words of the next verse are showing. */
-    nextKeyWords: nextKey ? (words[nextKey] ?? 0) : 0,
-    /** Whether one word is hidden. Without an index, asks about the whole verse. */
+    /** Whether one word is hidden. Without an index, whether any of the verse is. */
     isWordHidden: (verseKey: string, wordIndex: number | undefined) =>
-      isOn && (words[verseKey] ?? 0) <= (wordIndex ?? Number.MAX_SAFE_INTEGER),
+      isOn &&
+      (wordIndex === undefined ? !isWhole(verseKey) : !isWordShown(words, verseKey, wordIndex)),
     setWords: (next: ShownWords) => setSaved({ pageNumber, words: next }),
-    show: (added: ShownWords) =>
-      setSaved((prev) => ({
-        pageNumber,
-        words: addShownWords(prev?.pageNumber === pageNumber ? prev.words : {}, added),
-      })),
     hide: (verseKey: string) =>
       setSaved((prev) =>
         prev?.pageNumber === pageNumber
-          ? { pageNumber, words: { ...prev.words, [verseKey]: 0 } }
+          ? { pageNumber, words: { ...prev.words, [verseKey]: [] } }
           : prev
       ),
     hideAll,

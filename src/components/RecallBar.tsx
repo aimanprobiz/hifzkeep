@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from "react";
 import { Check, ChevronRight, Lightbulb, RotateCcw, X } from "lucide-react";
 
 interface RecallBarProps {
-  pageNumber: number;
   shownCount: number;
   verseCount: number;
   isLogged: boolean;
@@ -21,7 +20,6 @@ const CHANGE_GUARD_MS = 500;
 
 /** Revising from memory: recite, then show the verse to check it. */
 export const RecallBar: React.FC<RecallBarProps> = ({
-  pageNumber,
   shownCount,
   verseCount,
   isLogged,
@@ -47,7 +45,6 @@ export const RecallBar: React.FC<RecallBarProps> = ({
       <button type="button" className="btn" onClick={onClose} aria-label="Stop revising from memory">
         <X size={18} aria-hidden="true" />
       </button>
-      <span className="recall-page">Page {pageNumber}</span>
       {!isDone ? (
         <>
           <button type="button" className="btn" onClick={onHint} aria-label="Show one more word">

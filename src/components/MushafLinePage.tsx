@@ -364,7 +364,7 @@ export const MushafLinePage: React.FC<MushafLinePageProps> = ({
                     <span
                       className={`mushaf-gap ${
                         joinsPrevious ? `is-joined ${logClass} ${selectedClass}` : ""
-                      } ${joinsPrevious && isConcealed ? "is-concealed" : ""}`}
+                      } ${joinsPrevious && (isConcealed || isHidden(tokens[index - 1])) ? "is-concealed" : ""}`}
                       data-mastery-status={joinsPrevious ? status : undefined}
                       aria-hidden="true"
                       onClick={
