@@ -21,10 +21,10 @@ export const SurahsPage: React.FC<SurahsPageProps> = ({ dataset, progressByVerse
   const surahItems = useMemo(() => {
     return dataset.surahs.map((surah) => {
       const keys = Array.from({ length: surah.verseCount }, (_, i) => `${surah.number}:${i + 1}`);
-      const agg = computeMasteryAggregate(keys, progressByVerse, newVerses);
+      const agg = computeMasteryAggregate(keys, progressByVerse, newVerses, dataset);
       return { surah, agg };
     });
-  }, [dataset.surahs, progressByVerse, newVerses]);
+  }, [dataset, progressByVerse, newVerses]);
 
   // Surahs under the Juz' they start in. One Juz' can begin inside a long surah, so a heading may cover two.
   const groups = useMemo(() => {

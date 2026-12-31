@@ -73,7 +73,7 @@ export const JuzPage: React.FC<JuzPageProps> = ({
       for (const page of pagesInJuz) {
         for (const v of page.verses) keys.push(v.verseKey);
       }
-      const agg = computeMasteryAggregate(keys, progressByVerse, newVerses);
+      const agg = computeMasteryAggregate(keys, progressByVerse, newVerses, dataset);
       return { juz, pagesInJuz, keys, agg };
     });
   }, [dataset, progressByVerse, newVerses]);

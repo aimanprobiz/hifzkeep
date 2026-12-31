@@ -24,7 +24,7 @@ export interface MasteryAggregate {
   weakCount: number;
   shakyCount: number;
   solidCount: number;
-  completionPercent: number; // memorized / totalVerses * 100
+  completionPercent: number; // by pages for a surah or Juz', by verses for one page
   strengthScore: number; // 0..1 weighted mastery score
   colorHex: string;
   softBgHex: string;

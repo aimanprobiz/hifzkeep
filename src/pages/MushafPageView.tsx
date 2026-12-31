@@ -131,8 +131,8 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
     [dataset, pageData, searchParams]
   );
   const sectionAggregate = useMemo(
-    () => computeMasteryAggregate(section.verseKeys, progressByVerse, newVerses),
-    [section, progressByVerse, newVerses]
+    () => computeMasteryAggregate(section.verseKeys, progressByVerse, newVerses, dataset),
+    [dataset, section, progressByVerse, newVerses]
   );
 
   const isBookmarked = readingPage === pageData.pageNumber;

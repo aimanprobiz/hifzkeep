@@ -1,4 +1,5 @@
 ﻿import type { MasteryAggregate, MasteryLevel, VerseProgressRecord } from "../types/memorization";
+import type { MadaniDataset } from "../types/quran";
 
 const GRADED_WEIGHT: Record<"weak" | "shaky" | "solid", number> = {
   weak: 0,
@@ -49,10 +50,16 @@ export function masteryScoreToColor(score: number, hasMemorizedVerses: boolean):
   };
 }
 
+/**
+ * Pass the dataset for a surah or Juz', so that completionPercent goes by pages: each verse
+ * counts as its share of its page. Counting verses alone would put 20 of Al-Baqarah's 48 pages
+ * at 49%, because its early verses are shorter.
+ */
 export function computeMasteryAggregate(
   verseKeys: string[],
   progressByVerse: Record<string, VerseProgressRecord>,
-  newVerses: Set<string>
+  newVerses: Set<string>,
+  dataset?: MadaniDataset
 ): MasteryAggregate {
   const totalVerses = verseKeys.length;
   if (totalVerses === 0) {
@@ -78,10 +85,15 @@ export function computeMasteryAggregate(
   let shakyCount = 0;
   let solidCount = 0;
   let memorizedStrengthSum = 0;
+  let totalShare = 0;
+  let memorizedShare = 0;
 
   for (const key of verseKeys) {
     const rec = progressByVerse[key];
     const status: MasteryLevel = rec?.status ?? "unmemorized";
+    const share = dataset ? 1 / dataset.pages[dataset.verseToPage[key] - 1].verses.length : 1;
+    totalShare += share;
+    if (status !== "unmemorized" || newVerses.has(key)) memorizedShare += share;
     if (status === "weak") {
       gradedCount += 1;
       weakCount += 1;
@@ -101,7 +113,9 @@ export function computeMasteryAggregate(
 
   const memorizedCount = gradedCount + newCount;
   const unmemorizedCount = totalVerses - memorizedCount;
-  const completionPercent = Math.round((memorizedCount / totalVerses) * 100);
+  // 100% only once every verse is memorised, not when rounding gets there
+  const completionPercent =
+    unmemorizedCount === 0 ? 100 : Math.min(99, Math.round((memorizedShare / totalShare) * 100));
   const strengthScore =
     gradedCount > 0 ? Number((memorizedStrengthSum / gradedCount).toFixed(4)) : 0;
   const palette = {

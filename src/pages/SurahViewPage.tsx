@@ -85,8 +85,8 @@ export const SurahViewPage: React.FC<SurahViewPageProps> = ({
   const allSurahVerseKeys = section.verseKeys;
 
   const surahAggregate = useMemo(
-    () => computeMasteryAggregate(allSurahVerseKeys, progressByVerse, newVerses),
-    [allSurahVerseKeys, progressByVerse, newVerses]
+    () => computeMasteryAggregate(allSurahVerseKeys, progressByVerse, newVerses, dataset),
+    [dataset, allSurahVerseKeys, progressByVerse, newVerses]
   );
 
   const activeVerseKey = searchParams.get("verse");
