@@ -433,8 +433,8 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
       <ReaderBar
         title={pageSurahLabel}
         subtitle={quickLogMode && !isTranslated && otherDayLabel ? `Logging for ${otherDayLabel}` : `Juz' ${pageData.juzNumbers.join(", ")} · ${pageAggregate.completionPercent}% memorised`}
-        // The bar for reciting has no page number. Without a surah's name, the title is the number.
-        showsPageNumber={isRecalling && !isTranslated && pageData.banners.length > 0}
+        // The bars for reciting and picking have no page number. Without a surah's name, the title is the number.
+        showsPageNumber={(isRecalling || quickLogMode) && !isTranslated && pageData.banners.length > 0}
         pageNumber={pageData.pageNumber}
         menuOpen={menuOpen}
         isSheetOpen={isSheetOpen}
