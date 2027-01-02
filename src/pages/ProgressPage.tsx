@@ -77,7 +77,8 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
           todayKey={todayKey}
         />
       </CollapsibleCard>
-      <CollapsibleCard title="Calendar" storageKey="madani-hifz-calendar-card" defaultOpen>
+      {/* A new key, so phones that remember the calendar as open start with it closed too */}
+      <CollapsibleCard title="Calendar" storageKey="madani-hifz-calendar-open" defaultOpen={false}>
         <MemorizationCalendar
           selectedDateKey={selectedDateKey}
           todayKey={todayKey}
