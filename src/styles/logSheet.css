@@ -135,8 +135,16 @@
   touch-action: manipulation;
 }
 
-.log-more .muted {
+.log-more > :first-child,
+.log-more > svg {
   flex-shrink: 0;
+}
+
+.log-more .muted {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 13px;
   font-weight: 400;
 }
