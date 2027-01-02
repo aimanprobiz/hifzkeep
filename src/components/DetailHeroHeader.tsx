@@ -1,10 +1,8 @@
 ﻿import React, { useState } from "react";
-import { ArrowLeft, BookOpen, CalendarPlus, Check, GraduationCap } from "lucide-react";
+import { ArrowLeft, BookOpen, CalendarPlus, GraduationCap } from "lucide-react";
 import type { MasteryAggregate, MasteryLevel } from "../types/memorization";
 import { GradeSheet } from "./GradeSheet";
-import { usePracticeLog } from "../hooks/usePracticeLog";
 import { SectionSummary } from "./SectionSummary";
-import { LogKindPicker } from "./LogKindPicker";
 
 interface DetailHeroHeaderProps {
   topLabel: string;
@@ -12,10 +10,8 @@ interface DetailHeroHeaderProps {
   subtitle: string;
   arabicLabel: string;
   agg: MasteryAggregate;
-  quickLogMode: boolean;
   onBack: () => void;
   onOpenLog: () => void;
-  onStopPicking: () => void;
   onOpenPageView: () => void;
   onApplyBulkStatus: (status: MasteryLevel) => void;
 }
@@ -26,14 +22,11 @@ export const DetailHeroHeader: React.FC<DetailHeroHeaderProps> = ({
   subtitle,
   arabicLabel,
   agg,
-  quickLogMode,
   onBack,
   onOpenLog,
-  onStopPicking,
   onOpenPageView,
   onApplyBulkStatus,
 }) => {
-  const { otherDayLabel } = usePracticeLog();
   const [gradeOpen, setGradeOpen] = useState(false);
 
   return (
@@ -60,17 +53,9 @@ export const DetailHeroHeader: React.FC<DetailHeroHeaderProps> = ({
           <BookOpen size={18} aria-hidden="true" />
           <span>Open Mushaf</span>
         </button>
-        <button
-          type="button"
-          className={`btn ${quickLogMode ? "btn-primary" : ""}`}
-          onClick={quickLogMode ? onStopPicking : onOpenLog}
-        >
-          {quickLogMode ? (
-            <Check size={17} strokeWidth={2.4} aria-hidden="true" />
-          ) : (
-            <CalendarPlus size={17} aria-hidden="true" />
-          )}
-          <span>{quickLogMode ? "Done" : "Log"}</span>
+        <button type="button" className="btn" onClick={onOpenLog} aria-haspopup="dialog">
+          <CalendarPlus size={17} aria-hidden="true" />
+          <span>Log</span>
         </button>
         <button
           type="button"
@@ -83,15 +68,6 @@ export const DetailHeroHeader: React.FC<DetailHeroHeaderProps> = ({
           <span>Grade all</span>
         </button>
       </div>
-
-      {quickLogMode && (
-        <>
-          <LogKindPicker />
-          <p className="detail-hero-hint" role="status">
-            Tap a verse to log it for {otherDayLabel ?? "today"}. Tap its eye to open it.
-          </p>
-        </>
-      )}
 
       {gradeOpen && (
         <GradeSheet

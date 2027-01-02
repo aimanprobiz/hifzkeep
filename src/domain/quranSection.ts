@@ -10,7 +10,7 @@ export interface QuranSection {
   verseKeys: string[];
   /** Names that screen, such as "Surah overview". */
   overviewLabel: string;
-  /** Its screen with all the verse boxes. */
+  /** Its screen with all its pages. */
   overviewPath: string;
   /** Tells the Mushaf which surah or Juz' it was opened from. */
   readerQuery: string;

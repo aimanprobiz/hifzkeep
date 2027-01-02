@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { startPicking } from "../domain/pickDay";
 import { getSectionReaderPath, type QuranSection } from "../domain/quranSection";
 
 const STORAGE_KEY = "madani-hifz-reader-origin";
@@ -38,6 +39,16 @@ export function readReaderPath(section: QuranSection): string {
   }
   const page = Number(/^\/page\/(\d+)/.exec(path)?.[1]);
   return section.isOnPage(page) ? path : getSectionReaderPath(section);
+}
+
+/** That same page, with picking verses one by one turned on. */
+export function getPickingPath(section: QuranSection, dateKey: string, todayKey: string): string {
+  const [pathname, query] = readReaderPath(section).split("?");
+  const params = startPicking(new URLSearchParams(query), dateKey, todayKey);
+  // Both would take the place of picking
+  params.delete("recall");
+  params.delete("en");
+  return `${pathname}?${params}`;
 }
 
 export function readReaderOrigin(): string {

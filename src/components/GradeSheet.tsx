@@ -1,6 +1,6 @@
 import React from "react";
 import { createPortal } from "react-dom";
-import { CheckCheck, X } from "lucide-react";
+import { X } from "lucide-react";
 import type { MasteryLevel } from "../types/memorization";
 import { BulkGradeButtons } from "./BulkGradeButtons";
 
@@ -9,19 +9,16 @@ interface GradeSheetProps {
   verseCount: number;
   gradedCount: number;
   confirmGrade?: boolean;
-  /** Adds a button that opens the log sheet instead of grading. */
-  onLog?: () => void;
   onApply: (status: MasteryLevel) => void;
   onClose: () => void;
 }
 
-/** Bottom sheet for grading a page, a surah or a juz' in one go. */
+/** Bottom sheet for grading a surah or a juz' in one go. */
 export const GradeSheet: React.FC<GradeSheetProps> = ({
   title,
   verseCount,
   gradedCount,
   confirmGrade,
-  onLog,
   onApply,
   onClose,
 }) =>
@@ -48,23 +45,6 @@ export const GradeSheet: React.FC<GradeSheetProps> = ({
             <X size={18} aria-hidden="true" />
           </button>
         </div>
-        {onLog && (
-          <section>
-            <h2 className="reader-menu-label">Log what you recited</h2>
-            <button
-              type="button"
-              className="btn"
-              style={{ width: "100%" }}
-              onClick={() => {
-                onClose();
-                onLog();
-              }}
-            >
-              <CheckCheck size={17} aria-hidden="true" />
-              <span>Log {title.toLowerCase()}</span>
-            </button>
-          </section>
-        )}
         <section>
           <h2 className="reader-menu-label">How well do you know it by heart?</h2>
           <BulkGradeButtons

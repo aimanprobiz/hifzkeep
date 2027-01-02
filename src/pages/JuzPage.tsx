@@ -1,62 +1,43 @@
-﻿import React, { useMemo, useState } from "react";
+﻿import React, { useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import type { MadaniDataset } from "../types/quran";
 import type {
-  AyatVisibilityMode,
   MasteryLevel,
   VerseProgressRecord,
 } from "../types/memorization";
 import { getJuzSection, getSectionReaderPath } from "../domain/quranSection";
-import { readReaderPath } from "../hooks/useReaderOrigin";
+import { getPickingPath, readReaderPath } from "../hooks/useReaderOrigin";
 import { computeMasteryAggregate } from "../domain/masteryRollup";
 import { getJuzPages } from "../domain/juzPages";
-import {
-  findVerseSlotAcrossDataset,
-  getAdjacentVerseKey,
-  getNextKeyInList,
-} from "../domain/verseNavigation";
 import { useSwipeBack } from "../hooks/useSwipeBack";
-import { useRecordLastPage } from "../hooks/useLastPage";
 import { useTodayKey } from "../hooks/useTodayKey";
 import { usePracticeLog } from "../hooks/usePracticeLog";
 import { DetailHeroHeader } from "../components/DetailHeroHeader";
 import { BackToTopButton } from "../components/BackToTopButton";
 import { QuranListHeader } from "../components/QuranListHeader";
 import { ProgressListRow } from "../components/ProgressListRow";
-import { PageSectionCard } from "../components/PageSectionCard";
-import { VerseStatusSheet } from "../components/VerseStatusSheet";
-import { startPicking, stopPicking } from "../domain/pickDay";
-import { VERSE_SHEET_STATE } from "../domain/verseNavigation";
+import { PageRowList } from "../components/PageRowList";
 
 interface JuzPageProps {
   dataset: MadaniDataset;
   progressByVerse: Record<string, VerseProgressRecord>;
-  defaultAyatVisibility: AyatVisibilityMode;
-  onSaveVerseStatus: (verseKey: string, status: MasteryLevel, note: string, dateKey?: string) => void;
   onApplyBulkStatus: (verseKeys: string[], status: MasteryLevel) => void;
 }
 
 export const JuzPage: React.FC<JuzPageProps> = ({
   dataset,
   progressByVerse,
-  defaultAyatVisibility,
-  onSaveVerseStatus,
   onApplyBulkStatus,
 }) => {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const todayKey = useTodayKey();
 
   const selectedJuzParam = searchParams.get("juz");
   const activeJuzNumber = selectedJuzParam ? Number(selectedJuzParam) : null;
-  const quickLogMode = searchParams.get("log") === "1";
-  const [focusedPageNumber, setFocusedPageNumber] = useState<number | null>(null);
 
-  const { newVerses, toggleVerse, openLog } = usePracticeLog();
+  const { newVerses, openLog } = usePracticeLog();
 
-  React.useEffect(() => {
-    setFocusedPageNumber(null);
-  }, [activeJuzNumber]);
   const activeSection = useMemo(
     () => (activeJuzNumber ? getJuzSection(dataset, activeJuzNumber) : null),
     [dataset, activeJuzNumber]
@@ -83,38 +64,6 @@ export const JuzPage: React.FC<JuzPageProps> = ({
     [juzCards, activeJuzNumber]
   );
 
-  const activeVerseKey = searchParams.get("verse");
-  const selectedSlot = useMemo(
-    () => findVerseSlotAcrossDataset(dataset, activeVerseKey),
-    [dataset, activeVerseKey]
-  );
-
-  // The dashboard tab keeps this page mounted, so only record while a juz is open
-  useRecordLastPage(activeJuzEntry ? selectedSlot?.pageNumber : null);
-
-  const prevVerseKey = useMemo(
-    () => (activeVerseKey ? getAdjacentVerseKey(dataset, activeVerseKey, -1) : null),
-    [dataset, activeVerseKey]
-  );
-  const nextVerseKey = useMemo(
-    () => (activeVerseKey ? getAdjacentVerseKey(dataset, activeVerseKey, 1) : null),
-    [dataset, activeVerseKey]
-  );
-
-  const pickVerses = (dateKey: string) =>
-    setSearchParams((prev) => startPicking(prev, dateKey, todayKey), { replace: true });
-  const handleStopPicking = () => setSearchParams(stopPicking, { replace: true });
-
-  const handleNavigateVerse = (targetVerseKey: string) => {
-    const next = new URLSearchParams(searchParams);
-    next.set("verse", targetVerseKey);
-    setSearchParams(next, { replace: true, state: window.history.state?.usr });
-  };
-
-  const handleBulkSelect = (keys: string[], status: MasteryLevel) => {
-    onApplyBulkStatus(keys, status);
-  };
-
   if (activeJuzEntry && activeSection) {
     const { juz, pagesInJuz, keys, agg } = activeJuzEntry;
 
@@ -130,59 +79,24 @@ export const JuzPage: React.FC<JuzPageProps> = ({
           subtitle={activeSection.subtitle}
           arabicLabel={activeSection.arabicLabel}
           agg={agg}
-          quickLogMode={quickLogMode}
           onBack={backToMushaf}
-          onStopPicking={handleStopPicking}
           onOpenLog={() =>
-            openLog({ scope: "juz", juzNumber: juz.juzNumber, onPickVerses: pickVerses })
+            openLog({
+              scope: "juz",
+              juzNumber: juz.juzNumber,
+              onPickVerses: (dateKey) =>
+                navigate(getPickingPath(activeSection, dateKey, todayKey), { replace: true }),
+            })
           }
-          onOpenPageView={() =>
-            focusedPageNumber
-              ? navigate(getSectionReaderPath(activeSection, focusedPageNumber))
-              : backToMushaf()
-          }
-          onApplyBulkStatus={(status) => handleBulkSelect(keys, status)}
+          onOpenPageView={backToMushaf}
+          onApplyBulkStatus={(status) => onApplyBulkStatus(keys, status)}
         />
 
-        {pagesInJuz.map((page) => (
-          <PageSectionCard
-            key={page.pageNumber}
-            pageNumber={page.pageNumber}
-            verses={page.verses}
-            banners={page.banners}
-            progressByVerse={progressByVerse}
-            onOpenPage={() => navigate(getSectionReaderPath(activeSection, page.pageNumber))}
-            onSelectVerse={(verseKey) => {
-              setFocusedPageNumber(page.pageNumber);
-              const next = new URLSearchParams(searchParams);
-              next.set("juz", String(juz.juzNumber));
-              next.set("verse", verseKey);
-              setSearchParams(next, { state: VERSE_SHEET_STATE });
-            }}
-            onToggleQuickLog={
-              quickLogMode
-                ? (verseKey) => {
-                    setFocusedPageNumber(page.pageNumber);
-                    toggleVerse(verseKey);
-                  }
-                : undefined
-            }
-            onApplyBulkStatus={handleBulkSelect}
-            onLogPage={() => openLog({ scope: "page", pageNumber: page.pageNumber })}
-          />
-        ))}
-
-        <VerseStatusSheet
-          verseSlot={selectedSlot}
-          record={selectedSlot ? progressByVerse[selectedSlot.verseKey] : undefined}
-          defaultAyatVisibility={defaultAyatVisibility}
-          prevVerseKey={prevVerseKey}
-          nextVerseKey={nextVerseKey}
-          advanceToVerseKey={getNextKeyInList(keys, activeVerseKey)}
-          onNavigateVerse={handleNavigateVerse}
-          onSaveStatus={(verseKey, status, note) =>
-            onSaveVerseStatus(verseKey, status, note, todayKey)
-          }
+        <PageRowList
+          pages={pagesInJuz}
+          progressByVerse={progressByVerse}
+          surahs={dataset.surahs}
+          onOpenPage={(page) => navigate(getSectionReaderPath(activeSection, page))}
         />
         <BackToTopButton />
       </div>

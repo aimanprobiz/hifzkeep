@@ -42,13 +42,6 @@
   background: var(--bg-surface-alt);
 }
 
-.detail-hero-hint {
-  margin: 0;
-  font-size: 13px;
-  text-align: center;
-  color: var(--text-secondary);
-}
-
 .detail-hero-identity {
   display: flex;
   align-items: center;

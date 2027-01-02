@@ -276,8 +276,6 @@ export const App: React.FC = () => {
           <JuzPage
             dataset={dataset}
             progressByVerse={appState.progressByVerse}
-            defaultAyatVisibility={appState.defaultAyatVisibility}
-            onSaveVerseStatus={handleSaveVerseStatus}
             onApplyBulkStatus={handleApplyBulkStatus}
           />
         ) : (
@@ -326,8 +324,6 @@ export const App: React.FC = () => {
                 <SurahViewPage
                   dataset={dataset}
                   progressByVerse={appState.progressByVerse}
-                  defaultAyatVisibility={appState.defaultAyatVisibility}
-                  onSaveVerseStatus={handleSaveVerseStatus}
                   onApplyBulkStatus={handleApplyBulkStatus}
                 />
               }

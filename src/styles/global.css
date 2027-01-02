@@ -121,66 +121,83 @@ select,
   gap: 8px;
 }
 
-.verse-box-heading {
-  display: flex;
-  justify-content: space-between;
-  margin: 14px 0 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.verse-box-heading:first-child {
-  margin-top: 0;
-}
-
-.page-section {
-  padding: 8px 14px 14px;
-}
-
-.page-section-head {
+/* One row per Mushaf page, on the surah and Juz' screens */
+.page-row {
   display: flex;
   align-items: center;
-  margin-bottom: 6px;
-}
-
-.page-section-open,
-.page-section-menu {
-  min-height: 44px;
-  padding: 0;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 9px 12px 9px 14px;
   border: 0;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   font: inherit;
+  text-align: start;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
-.page-section-open {
+.page-row + .page-row {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.page-row:active {
+  background: var(--bg-surface-alt);
+}
+
+.page-row:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+}
+
+.page-row > svg {
+  flex-shrink: 0;
+}
+
+.page-row-text {
+  display: flex;
+  flex: 0 0 96px;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.page-rows.has-surahs .page-row-text {
+  flex-basis: 44%;
+}
+
+.page-row-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.page-row-verses {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-row-bar {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.page-row-bar > span {
   flex: 1;
   min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-align: left;
+  background: var(--border-subtle);
 }
 
-.page-section-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.page-section-count {
-  font-size: 13px;
-}
-
-.page-section-menu {
-  flex-shrink: 0;
-  padding-left: 12px;
-  color: var(--accent-primary);
-  font-size: 13px;
-  font-weight: 700;
-}
+.page-row-bar > .is-weak { background: var(--mastery-weak); }
+.page-row-bar > .is-shaky { background: var(--mastery-shaky); }
+.page-row-bar > .is-solid { background: var(--mastery-solid); }
+.page-row-bar > .is-new { background: var(--mastery-new); }
 
 .verse-box {
   font-size: 16px;
