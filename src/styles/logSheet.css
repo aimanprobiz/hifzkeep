@@ -116,6 +116,31 @@
   min-height: 48px;
 }
 
+.log-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.log-more .muted {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 400;
+}
+
 .log-remove {
   padding: 8px 4px;
   border: 0;

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronRight, MousePointerClick, X } from "lucide-react";
+import { ChevronDown, ChevronRight, MousePointerClick, X } from "lucide-react";
 import type { MadaniDataset } from "../types/quran";
 import {
   getVersesOfKind,
@@ -59,6 +59,10 @@ export const LogSheet: React.FC<LogSheetProps> = ({
   });
   const [juzNumber, setJuzNumber] = useState(preset.juzNumber ?? surah.juzNumbers[0] ?? 1);
   const [dateKey, setDateKey] = useState(preset.dateKey ?? todayKey);
+  // Opened from a page, surah or Juz', that and today are nearly always what's wanted
+  const [showsAll, setShowsAll] = useState(
+    !preset.scope || preset.scope === "verses" || preset.dateKey !== undefined
+  );
 
   const yesterday = parseDateKey(todayKey);
   yesterday.setDate(yesterday.getDate() - 1);
@@ -159,84 +163,89 @@ export const LogSheet: React.FC<LogSheetProps> = ({
           <LogKindPicker />
         </section>
 
-        <section>
-          <h2 className="reader-menu-label">What did you recite?</h2>
-          <div className="log-choices" role="group" aria-label="What did you recite?">
-            {SCOPES.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                className={`btn ${scope === id ? "is-on" : ""}`}
-                aria-pressed={scope === id}
-                onClick={() => setScope(id)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+        {showsAll && (
+          <>
+            <section>
+              <h2 className="reader-menu-label">What did you recite?</h2>
+              <div className="log-choices" role="group" aria-label="What did you recite?">
+                {SCOPES.map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`btn ${scope === id ? "is-on" : ""}`}
+                    aria-pressed={scope === id}
+                    onClick={() => setScope(id)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
 
-          {(scope === "verses" || scope === "surah") && (
-            <select
-              className="log-select"
-              aria-label="Surah"
-              value={surahNumber}
-              onChange={(e) => chooseSurah(Number(e.target.value))}
-            >
-              {dataset.surahs.map((s) => (
-                <option key={s.number} value={s.number}>
-                  {s.number}. {s.nameTransliterated}
-                </option>
-              ))}
-            </select>
-          )}
-          {scope === "verses" && rangeInputs("verse", verses, surah.verseCount, setVerses)}
-          {scope === "page" && rangeInputs("page", pages, 604, setPages)}
-          {scope === "juz" && (
-            <select
-              className="log-select"
-              aria-label="Juz'"
-              value={juzNumber}
-              onChange={(e) => setJuzNumber(Number(e.target.value))}
-            >
-              {dataset.juzList.map((j) => (
-                <option key={j.juzNumber} value={j.juzNumber}>
-                  Juz&apos; {j.juzNumber}
-                </option>
-              ))}
-            </select>
-          )}
-        </section>
+              {(scope === "verses" || scope === "surah") && (
+                <select
+                  className="log-select"
+                  aria-label="Surah"
+                  value={surahNumber}
+                  onChange={(e) => chooseSurah(Number(e.target.value))}
+                >
+                  {dataset.surahs.map((s) => (
+                    <option key={s.number} value={s.number}>
+                      {s.number}. {s.nameTransliterated}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {scope === "verses" && rangeInputs("verse", verses, surah.verseCount, setVerses)}
+              {scope === "page" && rangeInputs("page", pages, 604, setPages)}
+              {scope === "juz" && (
+                <select
+                  className="log-select"
+                  aria-label="Juz'"
+                  value={juzNumber}
+                  onChange={(e) => setJuzNumber(Number(e.target.value))}
+                >
+                  {dataset.juzList.map((j) => (
+                    <option key={j.juzNumber} value={j.juzNumber}>
+                      Juz&apos; {j.juzNumber}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </section>
 
-        <section>
-          <h2 className="reader-menu-label">When?</h2>
-          <div className="log-choices">
-            {[
-              { key: todayKey, label: "Today" },
-              { key: yesterdayKey, label: "Yesterday" },
-            ].map(({ key, label }) => (
-              <button
-                key={key}
-                type="button"
-                className={`btn ${dateKey === key ? "is-on" : ""}`}
-                aria-pressed={dateKey === key}
-                onClick={() => setDateKey(key)}
-              >
-                {label}
-              </button>
-            ))}
-            <input
-              type="date"
-              className="log-date"
-              aria-label="Another day"
-              max={todayKey}
-              value={dateKey}
-              onChange={(e) => {
-                const next = e.target.value;
-                if (next && next <= todayKey) setDateKey(next);
-              }}
-            />
-          </div>
-        </section>
+            <section>
+              <h2 className="reader-menu-label">When?</h2>
+              <div className="log-choices">
+                {[
+                  { key: todayKey, label: "Today" },
+                  { key: yesterdayKey, label: "Yesterday" },
+                ].map(({ key, label }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`btn ${dateKey === key ? "is-on" : ""}`}
+                    aria-pressed={dateKey === key}
+                    onClick={() => setDateKey(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
+                <input
+                  type="date"
+                  className="log-date"
+                  aria-label="Another day"
+                  max={todayKey}
+                  value={dateKey}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    if (next && next <= todayKey) setDateKey(next);
+                  }}
+                />
+              </div>
+            </section>
+
+          </>
+        )}
 
         <div className="log-actions">
           {!selection && (
@@ -265,10 +274,19 @@ export const LogSheet: React.FC<LogSheetProps> = ({
             disabled={!selection || isFullyLogged}
             onClick={() => selection && onLog(selection.verseKeys, dateKey, selection.label)}
           >
-            {selection
-              ? `Log ${selection.label} (${total} ${total === 1 ? "verse" : "verses"})`
-              : "Log"}
+            {!showsAll && scope === "page"
+              ? `Log this page (page ${pages.from})`
+              : selection
+                ? `Log ${selection.label} (${total} ${total === 1 ? "verse" : "verses"})`
+                : "Log"}
           </button>
+          {!showsAll && (
+            <button type="button" className="log-more" onClick={() => setShowsAll(true)}>
+              <span>More options</span>
+              <span className="muted">other pages, surah, Juz&apos;, another day</span>
+              <ChevronDown size={16} className="muted" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
     </div>,
