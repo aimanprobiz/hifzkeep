@@ -1,4 +1,4 @@
-/* Words saved from the Translation sheet, and their row on Progress */
+/* Words saved from the Translation sheet, their row on Today, and the flashcards */
 .saved-words-link {
   display: flex;
   align-items: center;
@@ -133,4 +133,103 @@
 .saved-word-arabic.is-imlaei {
   font-family: "Noto Naskh Arabic", "Geeza Pro", "Tahoma", sans-serif;
   font-weight: 600;
+}
+
+.word-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.word-cards-top,
+.word-cards-top > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.word-cards-top {
+  justify-content: space-between;
+  padding-left: 4px;
+}
+
+.word-cards-top .btn {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.word-cards-top .btn[aria-pressed="true"] {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+/* The same height for every word, so the buttons underneath stay in place */
+.word-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 8px;
+  touch-action: pan-y;
+}
+
+.word-card-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 250px;
+  padding: 20px 16px 8px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.word-card-face:disabled {
+  cursor: default;
+}
+
+.word-card .saved-word-arabic {
+  font-size: 54px;
+  line-height: 1.9;
+}
+
+.word-card-meaning,
+.word-card-hint {
+  min-height: 52px;
+  font-size: 19px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.word-card-meaning {
+  font-weight: 600;
+}
+
+.word-card-hint {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.word-card .saved-word-verse {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+.word-cards-actions {
+  display: grid;
+  grid-template-columns: 64px 1fr 64px;
+  gap: 8px;
+}
+
+.word-cards-actions .btn {
+  min-height: 50px;
 }
