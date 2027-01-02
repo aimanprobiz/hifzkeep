@@ -1,17 +1,4 @@
 /* The page in English */
-.reader-bar.has-globe {
-  grid-template-columns: 96px minmax(0, 1fr) 96px;
-}
-
-.reader-bar.has-globe > .reader-bar-btn {
-  width: 48px;
-}
-
-.reader-bar-end {
-  display: grid;
-  grid-template-columns: 48px 48px;
-}
-
 .reader-bar-btn[aria-pressed="true"] > svg {
   box-sizing: content-box;
   padding: 7px;
