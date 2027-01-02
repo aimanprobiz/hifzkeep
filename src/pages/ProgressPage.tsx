@@ -1,6 +1,5 @@
 import React, { useMemo } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import type { MadaniDataset } from "../types/quran";
 import type {
   AyatVisibilityMode,
@@ -8,7 +7,6 @@ import type {
   VerseProgressRecord,
 } from "../types/memorization";
 import type { DailyLogEntry } from "../types/dailyLog";
-import { usePracticeLog } from "../hooks/usePracticeLog";
 import { useTodayKey } from "../hooks/useTodayKey";
 import {
   findVerseSlotAcrossDataset,
@@ -41,8 +39,6 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   onSaveDailyNote,
 }) => {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
-  const { savedWords } = usePracticeLog();
   const [searchParams, setSearchParams] = useSearchParams();
   const todayKey = useTodayKey();
 
@@ -73,13 +69,6 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
 
       <MemorizedCard dataset={dataset} progressByVerse={progressByVerse} />
       <ActivityCard dataset={dataset} dailyLogsByDate={dailyLogsByDate} todayKey={todayKey} />
-      <button type="button" className="card saved-words-link" onClick={() => navigate("/words")}>
-        <span className="progress-heading">Saved words</span>
-        <span>
-          {savedWords.length > 0 && savedWords.length}
-          <ChevronRight size={20} aria-hidden="true" />
-        </span>
-      </button>
       <CollapsibleCard title="Quran map" storageKey="madani-hifz-map-card" defaultOpen={false}>
         <QuranMap
           dataset={dataset}

@@ -6,6 +6,7 @@ import type { DailyPlan, PlanSettings } from "../types/plan";
 import { refreshDailyPlan } from "../domain/dailyPlan";
 import { buildReviewLists } from "../domain/reviewSummary";
 import { useTodayKey } from "../hooks/useTodayKey";
+import { SavedWordsLink } from "../components/SavedWordsLink";
 import { TodayHero } from "../components/TodayHero";
 import { TodayPlan } from "../components/TodayPlan";
 
@@ -66,6 +67,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         onSaveSettings={onSavePlanSettings}
         extraPracticeCount={extraPracticeCount}
       />
+
+      <SavedWordsLink />
     </div>
   );
 };
