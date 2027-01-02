@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useScrollToTopOnKey } from "../hooks/useScrollToTopOnKey";
 
 const APP_NAME = "HifzKeep";
-const EFFECTIVE_DATE = "27 December 2026";
+const EFFECTIVE_DATE = "2 January 2027";
 /** Quran Foundation asks for a working address here. */
 const CONTACT_EMAIL = "aiman.pro.biz@gmail.com";
 
@@ -56,7 +56,7 @@ export const PrivacyPage: React.FC = () => (
     <section>
       <h2>What the app keeps</h2>
       <p>
-        Your grades, notes, logs, targets, bookmark and settings are saved in this browser, on
+        Your grades, notes, logs, saved words, targets, bookmark and settings are saved in this browser, on
         this device. They are used only to show your progress and plan your day. Notes and progress
         about the Quran can say something about your religion, which privacy laws treat as
         sensitive. That is why they are never sent to us or to anyone else. A backup file is made

@@ -1,10 +1,12 @@
 import React from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Bookmark, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useLoaded } from "../hooks/useLoaded";
+import { isSameWord } from "../domain/savedWords";
 import { groupPrintWordsBySource } from "../domain/mushafLineLayout";
 import { useMushafPage } from "../hooks/useMushafPage";
 import { useMushafScript } from "../hooks/useMushafScript";
+import { usePracticeLog } from "../hooks/usePracticeLog";
 import { usePageSwipe } from "../hooks/usePageSwipe";
 import { fetchSurahTranslation, fetchWordMeanings } from "../services/translation";
 import { TranslationCredit, TranslationError } from "./TranslationCredit";
@@ -36,6 +38,7 @@ export const TranslationSheet: React.FC<TranslationSheetProps> = ({
   const surah = useLoaded(surahNumber, loadSurah);
   const words = useLoaded(verseKey, fetchWordMeanings);
   const script = useMushafScript();
+  const { savedWords, toggleSavedWord } = usePracticeLog();
   const isSimple = script === "imlaei";
   const wantsPrint = script === "print-1441";
   const { rows, showsPrint, isLoading } = useMushafPage(wantsPrint ? pageNumber : null);
@@ -126,31 +129,45 @@ export const TranslationSheet: React.FC<TranslationSheetProps> = ({
             <div className="translation-loading" aria-busy="true" />
           )}
 
-          <h3>Word by word</h3>
+          <div className="word-meanings-top">
+            <h3>Word by word</h3>
+            <span>Tap a word to save it</span>
+          </div>
           {words.value && !(wantsPrint && isLoading) ? (
             <ol
               className={`word-meanings ${printWords ? "is-print" : isSimple ? "is-imlaei" : ""}`}
               dir="rtl"
             >
-              {words.value.map((word, i) => (
-                <li key={word.id}>
-                  <span lang="ar">
-                    {printWords
-                      ? // Each needs its own element: see PRINT_BISMILLAH
-                        printWords[i].map(({ id, glyph }) => (
-                          <span key={id} style={{ fontFamily: glyph?.font }}>
-                            {glyph?.char}
-                          </span>
-                        ))
-                      : isSimple
-                        ? word.textImlaei
-                        : word.textQpcHafs}
-                  </span>
-                  <span lang="en" dir="ltr">
-                    {word.meaning}
-                  </span>
-                </li>
-              ))}
+              {words.value.map((word, i) => {
+                const place = { verseKey, index: i };
+                const isSaved = savedWords.some((saved) => isSameWord(saved, place));
+                return (
+                  <li key={word.id}>
+                    <button
+                      type="button"
+                      aria-pressed={isSaved}
+                      onClick={() => toggleSavedWord(place)}
+                    >
+                      {isSaved && <Bookmark size={14} fill="currentColor" aria-hidden="true" />}
+                      <span lang="ar">
+                        {printWords
+                          ? // Each needs its own element: see PRINT_BISMILLAH
+                            printWords[i].map(({ id, glyph }) => (
+                              <span key={id} style={{ fontFamily: glyph?.font }}>
+                                {glyph?.char}
+                              </span>
+                            ))
+                          : isSimple
+                            ? word.textImlaei
+                            : word.textQpcHafs}
+                      </span>
+                      <span lang="en" dir="ltr">
+                        {word.meaning}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
             </ol>
           ) : words.isFailed ? (
             <TranslationError onRetry={words.retry}>

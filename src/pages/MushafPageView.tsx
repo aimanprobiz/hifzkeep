@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import type { MadaniDataset } from "../types/quran";
 import type {
   AyatVisibilityMode,
@@ -102,7 +102,13 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   const isAllShown = recall.nextKey === null;
 
   // The tapped verse. Its page is kept too, so that turning the page lets go of it.
-  const [tapped, setTapped] = useState<{ pageNumber: number; verseKey: string } | null>(null);
+  // A verse opened from the saved words starts out tapped.
+  const { state: openedWith } = useLocation() as { state: { tappedVerse?: string } | null };
+  const [tapped, setTapped] = useState<{ pageNumber: number; verseKey: string } | null>(() =>
+    openedWith?.tappedVerse
+      ? { pageNumber: pageData.pageNumber, verseKey: openedWith.tappedVerse }
+      : null
+  );
   const tappedKey = tapped?.pageNumber === pageData.pageNumber ? tapped.verseKey : null;
   useEffect(() => {
     if (!tappedKey) return;

@@ -14,6 +14,12 @@ import {
 } from "../domain/practiceLog";
 import { PracticeLogContext, type LogPreset, type PracticeLog } from "../hooks/usePracticeLog";
 import { advanceBookmark } from "../domain/readingBookmark";
+import {
+  isSameWord,
+  restoreSavedWord,
+  toggleSavedWord,
+  type SavedWord,
+} from "../domain/savedWords";
 import { getOtherDayLabel, getPickDay } from "../domain/pickDay";
 import { useTodayKey } from "../hooks/useTodayKey";
 import { LogSheet } from "./LogSheet";
@@ -30,6 +36,8 @@ interface PracticeLogProviderProps {
   ) => void;
   readingPage: number | null;
   onSetReadingPage: (pageNumber: number | null) => void;
+  savedWords: SavedWord[];
+  onUpdateSavedWords: (update: (words: SavedWord[]) => SavedWord[]) => void;
   children: React.ReactNode;
 }
 
@@ -59,6 +67,8 @@ export const PracticeLogProvider: React.FC<PracticeLogProviderProps> = ({
   onUpdateLogs,
   readingPage,
   onSetReadingPage,
+  savedWords,
+  onUpdateSavedWords,
   children,
 }) => {
   const todayKey = useTodayKey();
@@ -199,6 +209,16 @@ export const PracticeLogProvider: React.FC<PracticeLogProviderProps> = ({
           advanceBookmark(dataset, pageNumber, verseKeys)
         );
       },
+      savedWords,
+      toggleSavedWord: (word) => onUpdateSavedWords((words) => toggleSavedWord(words, word)),
+      removeSavedWord: (word) => {
+        const place = savedWords.findIndex((saved) => isSameWord(saved, word));
+        setChange({
+          message: "Word removed",
+          undo: () => onUpdateSavedWords((words) => restoreSavedWord(words, word, place)),
+        });
+        onUpdateSavedWords((words) => words.filter((saved) => !isSameWord(saved, word)));
+      },
       openLog: (next = {}) => {
         setChange(null);
         if (next.kind) setKindState(next.kind);
@@ -216,9 +236,11 @@ export const PracticeLogProvider: React.FC<PracticeLogProviderProps> = ({
     onRestoreGrades,
     onSetReadingPage,
     onUpdateLogs,
+    onUpdateSavedWords,
     pickDay,
     progressByVerse,
     readingPage,
+    savedWords,
     screenKey,
     setKind,
     todayKey,

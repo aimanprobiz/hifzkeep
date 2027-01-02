@@ -1,5 +1,6 @@
 ﻿import { parseMushafScript } from "../domain/mushafLineLayout";
 import { parseReadingPage } from "../domain/readingBookmark";
+import { parseSavedWords, type SavedWord } from "../domain/savedWords";
 import { openDB, type DBSchema } from "idb";
 import type {
   AppThemeMode,
@@ -27,6 +28,8 @@ export interface PersistedAppState {
   todayPlan: DailyPlan | null;
   /** Mushaf page to carry on reading from. */
   readingPage: number | null;
+  /** Words to learn, newest first. */
+  savedWords: SavedWord[];
 }
 
 interface MadaniDbSchema extends DBSchema {
@@ -47,6 +50,7 @@ export function createDefaultPersistedState(): PersistedAppState {
     planSettings: DEFAULT_PLAN_SETTINGS,
     todayPlan: null,
     readingPage: null,
+    savedWords: [],
   };
 }
 
@@ -96,6 +100,7 @@ export async function loadPersistedState(): Promise<PersistedAppState> {
       planSettings: parsePlanSettings(saved.planSettings),
       todayPlan: saved.todayPlan ?? null,
       readingPage: parseReadingPage(saved.readingPage),
+      savedWords: parseSavedWords(saved.savedWords),
     };
     memoryFallback.state = merged;
     return merged;

@@ -3,6 +3,7 @@ import type { DailyLogEntry, LogKind } from "../types/dailyLog";
 import { LOG_KINDS } from "./practiceLog";
 import { parsePlanSettings } from "./dailyPlan";
 import { parseReadingPage } from "./readingBookmark";
+import { parseSavedWords } from "./savedWords";
 import type { MasteryLevel, VerseProgressRecord } from "../types/memorization";
 import { createDefaultPersistedState, type PersistedAppState } from "../services/storageDb";
 
@@ -53,9 +54,12 @@ export function summarizeState(state: PersistedAppState): BackupSummary {
 
 export function describeProgress(state: PersistedAppState): string {
   const { gradedVerses, loggedDays } = summarizeState(state);
-  return `${gradedVerses} ${gradedVerses === 1 ? "verse" : "verses"} graded and ${loggedDays} ${
-    loggedDays === 1 ? "day" : "days"
-  } logged`;
+  const words = state.savedWords.length;
+  const graded = `${gradedVerses} ${gradedVerses === 1 ? "verse" : "verses"} graded`;
+  const logged = `${loggedDays} ${loggedDays === 1 ? "day" : "days"} logged`;
+  return words > 0
+    ? `${graded}, ${logged} and ${words} ${words === 1 ? "word" : "words"} saved`
+    : `${graded} and ${logged}`;
 }
 
 /** Reads a backup file, keeping only entries the app understands so a damaged file can't break it. */
@@ -121,6 +125,7 @@ export function parseBackup(raw: string): BackupResult {
       remoteSyncEndpoint: text(data.remoteSyncEndpoint),
       planSettings: parsePlanSettings(data.planSettings),
       readingPage: parseReadingPage(data.readingPage),
+      savedWords: parseSavedWords(data.savedWords),
     },
   };
 }

@@ -154,13 +154,45 @@
 .word-meanings li {
   flex: 1 0 auto;
   display: flex;
-  flex-direction: column;
-  align-items: center;
   max-width: 100%;
   min-width: 62px;
+}
+
+.word-meanings button {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
   padding: 4px 12px 9px;
+  border: 0;
   border-radius: 12px;
   background: var(--bg-surface-alt);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.word-meanings button[aria-pressed="true"] {
+  background: var(--accent-soft);
+}
+
+.word-meanings button > svg {
+  position: absolute;
+  top: -1px;
+  right: 7px;
+  color: var(--accent-primary);
+  opacity: 0.75;
+}
+
+.word-meanings-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
 }
 
 .word-meanings [lang="ar"] {
@@ -176,7 +208,7 @@
 }
 
 /* A few of the print's words have a stray speck far to their right, which this trims */
-.word-meanings.is-print li {
+.word-meanings.is-print button {
   overflow: hidden;
   padding-inline: 15px;
 }

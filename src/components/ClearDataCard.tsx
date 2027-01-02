@@ -82,7 +82,7 @@ export const ClearDataCard: React.FC<ClearDataCardProps> = ({
             <strong>Clear all data on this device?</strong>
             <span>You have {describeProgress(state)}.</span>
             <span>
-              This removes every grade, note and log, your streak, your reading bookmark, your
+              This removes every grade, note, log and saved word, your streak, your reading bookmark, your
               hifz target and your daily amounts. To keep a copy, save a backup first.
             </span>
             <button type="button" className="btn" onClick={handleBackup}>

@@ -14,7 +14,7 @@ interface NavTab {
 const TABS: NavTab[] = [
   { path: "/dashboard", label: "Today", icon: Sun, alsoAt: ["/review"] },
   { path: "/surahs", label: "Quran", icon: BookOpen, alsoAt: ["/surah/", "/juz"] },
-  { path: "/progress", label: "Progress", icon: ChartColumn },
+  { path: "/progress", label: "Progress", icon: ChartColumn, alsoAt: ["/words"] },
 ];
 
 /** The app's tabs, within reach of the thumb. They leave while scrolling down and return on the way up. */

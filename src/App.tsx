@@ -31,6 +31,7 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { MushafPageView } from "./pages/MushafPageView";
 import { ReviewPage } from "./pages/ReviewPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { SavedWordsPage } from "./pages/SavedWordsPage";
 import { useRecordReaderOrigin } from "./hooks/useReaderOrigin";
 
 const ReaderOriginRecorder: React.FC = () => {
@@ -238,7 +239,8 @@ export const App: React.FC = () => {
 
   /** Swaps in another record, keeping appearance and reading preferences. */
   const handleReplaceRecord = (record: PersistedAppState) => {
-    const { progressByVerse, dailyLogsByDate, planSettings, todayPlan, readingPage } = record;
+    const { progressByVerse, dailyLogsByDate, planSettings, todayPlan, readingPage, savedWords } =
+      record;
     setAppState((prev) => ({
       ...prev,
       progressByVerse,
@@ -246,6 +248,7 @@ export const App: React.FC = () => {
       planSettings,
       todayPlan,
       readingPage,
+      savedWords,
     }));
   };
 
@@ -309,6 +312,10 @@ export const App: React.FC = () => {
         onUpdateLogs={handleUpdateLogs}
         readingPage={appState.readingPage}
         onSetReadingPage={(readingPage) => setAppState((prev) => ({ ...prev, readingPage }))}
+        savedWords={appState.savedWords}
+        onUpdateSavedWords={(update) =>
+          setAppState((prev) => ({ ...prev, savedWords: update(prev.savedWords) }))
+        }
       >
       <div className="app-shell">
         <ReaderOriginRecorder />
@@ -331,6 +338,7 @@ export const App: React.FC = () => {
             <Route path="/juz" element={<TabPagerTrack tabs={primaryTabs} />} />
             <Route path="/log" element={<Navigate to="/progress" replace />} />
             <Route path="/progress" element={<TabPagerTrack tabs={primaryTabs} />} />
+            <Route path="/words" element={<SavedWordsPage dataset={dataset} />} />
             <Route path="/dashboard" element={<TabPagerTrack tabs={primaryTabs} />} />
             <Route
               path="/review"

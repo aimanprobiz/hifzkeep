@@ -73,7 +73,13 @@ export const VerseBubble: React.FC<VerseBubbleProps> = ({ verseKey, ...actions }
     const observer = new ResizeObserver(update);
     observer.observe(canvas);
     observer.observe(bubble);
-    return () => observer.disconnect();
+    // A verse opened from the saved words is tapped before its page has loaded
+    const lines = new MutationObserver(update);
+    lines.observe(canvas, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      lines.disconnect();
+    };
   }, [verseKey]);
 
   return (

@@ -2,6 +2,7 @@ import { createContext, useContext } from "react";
 import type { LogKind } from "../types/dailyLog";
 import type { GradedMasteryLevel } from "../types/memorization";
 import type { LogScope } from "../domain/practiceLog";
+import type { SavedWord } from "../domain/savedWords";
 
 export interface LogPreset {
   kind?: LogKind;
@@ -47,6 +48,11 @@ export interface PracticeLog {
   setReadingPage: (pageNumber: number | null) => void;
   /** Logs a page as reading and puts the bookmark on the next one. */
   readPage: (pageNumber: number) => void;
+  /** Words to learn, newest first. */
+  savedWords: SavedWord[];
+  toggleSavedWord: (word: SavedWord) => void;
+  /** Takes a word off the list, with Undo. */
+  removeSavedWord: (word: SavedWord) => void;
   openLog: (preset?: LogPreset) => void;
 }
 
