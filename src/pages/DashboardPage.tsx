@@ -1,6 +1,4 @@
 import React, { useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { ChevronRight, RefreshCw } from "lucide-react";
 import type { MadaniDataset } from "../types/quran";
 import type { VerseProgressRecord } from "../types/memorization";
 import type { DailyLogEntry } from "../types/dailyLog";
@@ -30,8 +28,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onSavePlanSettings,
   onSaveTodayPlan,
 }) => {
-  const navigate = useNavigate();
-
   const todayKey = useTodayKey();
 
   const plan = useMemo(
@@ -52,11 +48,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     if (plan !== savedPlan) onSaveTodayPlan(plan);
   }, [plan, savedPlan, onSaveTodayPlan]);
 
-  const extraPractice = useMemo(
-    () => buildReviewLists(progressByVerse, dailyLogsByDate[todayKey], plan, todayKey).pending,
+  const extraPracticeCount = useMemo(
+    () => buildReviewLists(progressByVerse, dailyLogsByDate[todayKey], plan, todayKey).pending.length,
     [progressByVerse, dailyLogsByDate, plan, todayKey]
   );
-  const weakCount = extraPractice.filter((item) => item.status === "weak").length;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
@@ -69,22 +64,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         progressByVerse={progressByVerse}
         todayEntry={dailyLogsByDate[todayKey]}
         onSaveSettings={onSavePlanSettings}
-      >
-        {extraPractice.length > 0 && (
-          <button type="button" className="card today-action" onClick={() => navigate("/review")}>
-            <span className="plan-icon">
-              <RefreshCw size={21} aria-hidden="true" />
-            </span>
-            <span className="today-action-text">
-              <span className="today-action-title">Extra practice</span>
-              <span className="today-action-sub muted">
-                {weakCount} weak · {extraPractice.length - weakCount} shaky, one by one
-              </span>
-            </span>
-            <ChevronRight size={20} className="muted" aria-hidden="true" />
-          </button>
-        )}
-      </TodayPlan>
+        extraPracticeCount={extraPracticeCount}
+      />
     </div>
   );
 };

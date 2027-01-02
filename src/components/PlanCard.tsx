@@ -20,6 +20,8 @@ interface PlanCardProps {
   /** Finished for today: shrinks to one row that can still be opened. */
   onOpenFinished?: () => void;
   children?: React.ReactNode;
+  /** A smaller way in, under everything else. */
+  link?: { label: string; note: string; onClick: () => void };
 }
 
 /** One part of the day. Every part has the same shape, with its setting and main button in the same place. */
@@ -37,6 +39,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({
   action,
   onOpenFinished,
   children,
+  link,
 }) => {
   const heading = (
     <>
@@ -98,6 +101,13 @@ export const PlanCard: React.FC<PlanCardProps> = ({
           )}
           {aside}
         </div>
+      )}
+      {link && (
+        <button type="button" className="plan-link" onClick={link.onClick}>
+          <span>{link.label}</span>
+          <span className="muted">{link.note}</span>
+          <ChevronRight size={16} className="muted" aria-hidden="true" />
+        </button>
       )}
     </section>
   );

@@ -22,8 +22,8 @@ interface TodayPlanProps {
   progressByVerse: Record<string, VerseProgressRecord>;
   todayEntry: DailyLogEntry | undefined;
   onSaveSettings: (settings: PlanSettings) => void;
-  /** Further cards, placed after the plan's own. */
-  children?: React.ReactNode;
+  /** Weak and shaky verses that aren't in today's plan. */
+  extraPracticeCount: number;
 }
 
 const REASONS: Record<RevisionReason, string> = {
@@ -50,7 +50,7 @@ export const TodayPlan: React.FC<TodayPlanProps> = ({
   progressByVerse,
   todayEntry,
   onSaveSettings,
-  children,
+  extraPracticeCount,
 }) => {
   const navigate = useNavigate();
   const { isLoggedToday, readingPage } = usePracticeLog();
@@ -103,6 +103,14 @@ export const TodayPlan: React.FC<TodayPlanProps> = ({
     label: "Revision",
     onEdit: () => setEditing("revision"),
     editLabel: "Change daily revision",
+    link:
+      extraPracticeCount > 0
+        ? {
+            label: "Weak and shaky verses, one by one",
+            note: String(extraPracticeCount),
+            onClick: () => navigate("/review"),
+          }
+        : undefined,
   } as const;
   const readingCard = {
     kind: "reading",
@@ -199,8 +207,6 @@ export const TodayPlan: React.FC<TodayPlanProps> = ({
           action={{ label: `Read from page ${readFrom}`, onClick: openReading }}
         />
       )}
-
-      {children}
 
       {editing && (
         <AmountSheet
